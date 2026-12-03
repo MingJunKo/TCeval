@@ -1104,7 +1104,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
             <table class="spec-table"><thead><tr><th>Mode</th><th>Dir</th><th>Speed</th><th>VLSFO (mt/d)</th></tr></thead>
             <tbody>
               <tr><td class="mode-w">Warranted</td><td>Ballast</td><td>14</td><td>44</td></tr>
-              <tr><td></td><td>Laden</td><td>14</td><td>44</td></tr>
+              <tr><td></td><td>Laden</td><td>14</td><td>52</td></tr>
               <tr><td class="mode-e">Eco</td><td>Ballast</td><td>13</td><td>36</td></tr>
               <tr><td></td><td>Laden</td><td>12</td><td>36</td></tr>
               <tr><td>Port Work/Idle</td><td></td><td>—</td><td>5 / 5</td></tr>
@@ -1295,7 +1295,8 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
 // ═══════════════════════════════════════════════════════════
 // Bump whenever benchmark specs or the TCE engine change, so saved runs can be traced to the model that produced them.
 // v2 (Nov 2026): BCI 182 eco laden 29 → 36 mt/d; lift now draft-limited at the load draft.
-const MODEL_VERSION = 'v2';
+// v3 (Dec 2026): BCI 182 warranted laden 44 → 52 mt/d (14 kn), per Baltic Circular 21/24.
+const MODEL_VERSION = 'v3';
 let registry = JSON.parse(localStorage.getItem('bhpReg3') || '[]');
 let lastResult = null;
 let ffaMonths = [];
@@ -1322,7 +1323,7 @@ const BCI180 = {
 const BCI182 = {
   name:'BCI 182', dwt:182000, draft:18.2, tpc:123, constants:800,
   spd_w_b:14, spd_w_l:14, spd_e_b:13, spd_e_l:12,
-  con_w_b:44, con_w_l:44, con_e_b:36, con_e_l:36,
+  con_w_b:44, con_w_l:52, con_e_b:36, con_e_l:36,
   con_pw:5, con_pi:5, lgo_w_b:0, lgo_w_l:0, lgo_e_b:0, lgo_e_l:0, lgo_pw:0
 };
 const FFA_DEF = [28250,29000,28600,27500,27500,27500,27350,27350,27350,19750,19750,19750,24000,26000,26000,26000,26000,26000,26000,26000,26000,26000,19000,19000,20600];
