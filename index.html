@@ -651,6 +651,47 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
   .nav-item { justify-content: center; padding: 10px; }
   .shell { height: calc(100vh - 52px); }
 }
+/* ── C5 $/t compare ── */
+.cc-slots { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+.cc-slot { background:var(--surface); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:12px 14px; border-top:3px solid var(--cc-c); position:relative; }
+.cc-slot.base { box-shadow:0 0 0 1.5px var(--cc-c), 0 1px 4px rgba(0,0,0,0.06); }
+.cc-slot-hd { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.cc-slot-hd input { font-weight:600; font-size:13px; border:none; background:transparent; padding:2px 0; flex:1; min-width:0; color:var(--text); }
+.cc-slot-hd input:focus { outline:none; border-bottom:1px solid var(--border-med); }
+.cc-x { background:none; border:none; cursor:pointer; color:var(--text3); font-size:13px; padding:2px 4px; }
+.cc-x:hover { color:var(--red); }
+.cc-row { display:flex; gap:6px; align-items:center; margin-bottom:7px; }
+.cc-row select, .cc-row input { font-size:11.5px; padding:4px 6px; width:auto; }
+.cc-row .grow { flex:1; min-width:0; }
+#cc-table td:first-child { white-space:nowrap; }
+#cc-grid-sel { width:auto; max-width:180px; }
+.cc-row .lbl { min-width:58px; }
+.cc-spec { font-size:10.5px; color:var(--text3); font-family:var(--mono); line-height:1.6; }
+.cc-base-btn { font-size:10px; font-weight:600; border-radius:100px; padding:2px 8px; cursor:pointer; border:1px solid var(--border-med); background:var(--surface2); color:var(--text3); }
+.cc-base-btn.on { background:var(--cc-c); border-color:var(--cc-c); color:#fff; }
+.cc-specgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:4px 6px; margin-top:6px; }
+.cc-specgrid label { font-size:9.5px; color:var(--text3); display:block; }
+.cc-specgrid input { width:100%; font-size:11px; padding:3px 5px; }
+.cc-market { display:grid; grid-template-columns:1.4fr 1.4fr 1fr 1fr 1fr 1.2fr; gap:12px; align-items:end; }
+.cc-sl > div { display:flex; gap:8px; align-items:center; }
+.cc-sl input[type=range] { flex:1; accent-color:var(--accent); }
+.cc-sl input[type=number] { width:86px; }
+.cc-seg { display:inline-flex; border:1px solid var(--border-med); border-radius:var(--radius-sm); overflow:hidden; }
+.cc-seg button { white-space:nowrap; border:none; background:var(--surface); color:var(--text3); font-size:11px; font-weight:600; padding:4px 10px; cursor:pointer; font-family:var(--sans); }
+.cc-seg button.on { background:var(--accent); color:#fff; }
+.cc-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+.cc-kpis .kpi { border-left-color:var(--cc-c); }
+.cc-two { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:14px; }
+.cc-grid td, .cc-grid th { font-family:var(--mono); font-size:11.5px; text-align:center; padding:6px 4px; }
+.cc-grid th { color:var(--text3); font-weight:500; }
+.cc-grid td { border-radius:4px; color:var(--text); }
+.cc-grid td.cur { outline:1.5px solid var(--text); outline-offset:-1px; font-weight:600; }
+.cc-bar { display:flex; height:8px; border-radius:4px; overflow:hidden; min-width:120px; background:var(--surface3); }
+.cc-bar span { display:block; height:100%; }
+.cc-legend { display:flex; flex-wrap:wrap; gap:14px; margin-top:6px; font-size:11px; color:var(--text2); }
+.cc-legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+#cc-chart svg text { font-family:var(--mono); font-size:10px; fill:var(--text3); }
+@media (max-width:1100px){ .cc-market{grid-template-columns:1fr 1fr 1fr;} .cc-two{grid-template-columns:1fr;} }
 </style>
 </head>
 <body>
@@ -727,6 +768,9 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
     </div>
     <div class="nav-item" onclick="switchTab('routes')" id="nav-routes">
       <span class="nav-icon">⇄</span> C5 vs C3
+    </div>
+    <div class="nav-item" onclick="switchTab('c5cost')" id="nav-c5cost">
+      <span class="nav-icon">$</span> C5 $/t Compare
     </div>
     <div class="nav-divider"></div>
     <div class="sidebar-section">Fleet</div>
@@ -1064,6 +1108,52 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
       </div>
     </div>
 
+    <!-- ══ C5 $/t COMPARE ═══════════════════════════════════ -->
+    <div class="tab-pane" id="tab-c5cost">
+      <div class="page-header">
+        <div><h2>C5 $/t Compare</h2><span class="sub">Concluded hire → implied C5 $/t across 5TC and bunker levels · compare ships side by side</span></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost" onclick="ccCopy('summary')">⧉ Copy summary</button>
+          <button class="btn btn-ghost" onclick="ccCopy('grid')">⧉ Copy grid</button>
+          <button class="btn btn-secondary" onclick="ccAddSlot()">＋ Add ship</button>
+        </div>
+      </div>
+      <div style="padding:16px 22px 0">
+        <div id="cc-slots" class="cc-slots mb16"></div>
+        <div class="card mb16">
+          <div class="card-header"><span class="card-title"><span class="dot"></span>Market point</span>
+            <div class="cc-seg" id="cc-basis"></div></div>
+          <div class="card-body">
+            <div class="cc-market">
+              <div class="cc-sl"><label class="lbl">5TC BCI 182 ($/day)</label><div><input type="range" id="cc-tc-r" min="8000" max="50000" step="250" oninput="ccSet('tc',this.value)"><input type="number" id="cc-tc" step="250" oninput="ccSet('tc',this.value)"></div></div>
+              <div class="cc-sl"><label class="lbl">VLSFO ($/mt)</label><div><input type="range" id="cc-bk-r" min="250" max="1000" step="5" oninput="ccSet('bk',this.value)"><input type="number" id="cc-bk" step="5" oninput="ccSet('bk',this.value)"></div></div>
+              <div class="field"><label class="lbl">5TC 180 − 182 ($/day)</label><input type="number" id="cc-diff" step="50" oninput="ccSet('diff',this.value)"></div>
+              <div class="field"><label class="lbl">LSGO ($/mt)</label><input type="number" id="cc-lgo" step="5" oninput="ccSet('lgo',this.value)"></div>
+              <div class="field"><label class="lbl">Load draft (m)</label><input type="number" id="cc-draft" step="0.05" oninput="ccSet('draft',this.value)"></div>
+              <div class="field"><label class="lbl">Grid step 5TC / bunker</label><div style="display:flex;gap:6px"><input type="number" id="cc-tstep" step="250" oninput="ccSet('tStep',this.value)"><input type="number" id="cc-bstep" step="5" oninput="ccSet('bStep',this.value)"></div></div>
+            </div>
+          </div>
+        </div>
+        <div id="cc-kpis" class="cc-kpis mb16"></div>
+        <div class="card mb16">
+          <div class="card-header"><span class="card-title"><span class="dot"></span>At the market point</span><span class="lbl" id="cc-tbl-note"></span></div>
+          <div class="card-body" style="padding:0"><div class="overflow"><table class="data-table" id="cc-table"></table></div></div>
+        </div>
+        <div class="cc-two mb16">
+          <div class="card">
+            <div class="card-header"><span class="card-title"><span class="dot"></span><span id="cc-grid-title">$/t grid</span></span>
+              <div style="display:flex;gap:6px;align-items:center"><select id="cc-grid-sel" onchange="ccSet('gridSel',this.value)" style="font-size:11px;padding:3px 6px"></select><div class="cc-seg" id="cc-grid-mode"></div></div></div>
+            <div class="card-body"><div class="overflow" id="cc-grid"></div><div class="lbl mt8" id="cc-grid-note"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><span class="dot"></span>$/t vs bunker price at current 5TC</span></div>
+            <div class="card-body"><div id="cc-chart"></div><div id="cc-legend" class="cc-legend"></div></div>
+          </div>
+        </div>
+        <p class="text-sm mb16" style="color:var(--text3)">Implied $/t = (hire × voyage days + bunkers + port DAs + misc) ÷ lift, on the C5 voyage set-up (Port Hedland → Qingdao; distance, port rates and sea margin from the C5 route defaults). Each ship runs at whichever of full or eco speed gives the lower $/t at that bunker price. <b>C5-equivalent</b> grosses up for commission so it compares with C5 voyage fixtures; <b>Net cost</b> is BHP's own cost per tonne. Break-even = the hire at which a ship matches the baseline's $/t.</p>
+      </div>
+    </div>
+
     <!-- ══ BENCHMARK ════════════════════════════════════════ -->
     <div class="tab-pane" id="tab-benchmark">
       <div class="page-header"><h2>Benchmark Vessel Specifications</h2></div>
@@ -1368,9 +1458,10 @@ setInterval(()=>{ document.getElementById('clock').textContent = new Date().toUT
 // ═══════════════════════════════════════════════════════════
 // NAV
 // ═══════════════════════════════════════════════════════════
-const TABS = ['inputs','results','scrubber','routes','registry','benchmark','apiguide','history','safety'];
+const TABS = ['inputs','results','scrubber','routes','c5cost','registry','benchmark','apiguide','history','safety'];
 function switchTab(id){
   if(id==='routes') initRouteCompare();
+  if(id==='c5cost') initC5Cost();
   TABS.forEach(t=>{
     document.getElementById('tab-'+t)?.classList.toggle('active',t===id);
     document.getElementById('nav-'+t)?.classList.toggle('active',t===id);
@@ -3843,6 +3934,270 @@ calcAgeAdj();
 calcAgeFromBuilt();  // auto-populate age from default year built
 initBucketDisplay();
 initFfaGrid();
+// ═══════════════════════════════════════════════════════════
+// C5 $/t COMPARE
+// Concluded hire (% of 5TC or fixed) → implied C5 $/t, across ships.
+// Reuses the TCE engine (lift / voyDays / bunkCost) so the numbers tie to the rest of the tool.
+// ═══════════════════════════════════════════════════════════
+const CC_COLORS=['#D95500','#1850A0','#1A7A3C','#8A4FBF'];
+const CC_KEY='bhpC5Cmp';
+let cc=null;
+function ccEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function ccDefaults(){
+  const pct=lastResult?Math.round(lastResult.c182*1000)/10:100;
+  const C=ROUTES.C5;
+  return {
+    market:{tc:Math.round((calcWa()||26000)/250)*250, bk:+g('b-vlsfo')?.value||550, diff:0, lgo:+g('b-lsgo')?.value||900,
+      draft:activeRoute==='C5'?(+g('t-load-draft')?.value||C.loadDraft):C.loadDraft, tStep:2000, bStep:50,
+      basis:'c5eq', gridMode:'delta', gridSel:null},
+    slots:[
+      {id:1, src:'eval', name:'', hireType:'pct', pct, fixed:25000, idx:'182', base:false, spec:null, open:false},
+      {id:2, src:'bci182', name:'BCI 182 (index ship)', hireType:'pct', pct:100, fixed:25000, idx:'182', base:true, spec:null, open:false}
+    ], nextId:3 };
+}
+function ccLoad(){
+  try{ cc=JSON.parse(localStorage.getItem(CC_KEY)||'null'); }catch(e){ cc=null; }
+  if(!cc||!cc.slots||!cc.slots.length) cc=ccDefaults();
+  if(!cc.slots.some(s=>s.base)) cc.slots[0].base=true;
+}
+function ccSave(){ try{ localStorage.setItem(CC_KEY,JSON.stringify(cc)); }catch(e){} }
+function ccTrade(){
+  const C=ROUTES.C5;
+  return {dist:C.dist, loadRate:C.loadRate, disRate:C.disRate, turnLoad:C.turnLoad, turnDis:C.turnDis,
+    comm:C.comm, weather:C.weather, misc:C.misc, loadDraft:+cc.market.draft||C.loadDraft};
+}
+const CC_SPEC_FIELDS=[['dwt','DWT'],['draft','SSW draft'],['tpc','TPC'],['constants','Constants'],
+  ['spd_w_b','Full bal kn'],['con_w_b','Full bal mt'],['spd_w_l','Full ldn kn'],['con_w_l','Full ldn mt'],
+  ['spd_e_b','Eco bal kn'],['con_e_b','Eco bal mt'],['spd_e_l','Eco ldn kn'],['con_e_l','Eco ldn mt'],
+  ['con_pw','Port mt/d'],['lgo_w_l','LSGO sea'],['loadDA','Load DA $'],['disDA','Disch DA $']];
+// Resolve a slot to a full vessel spec (live for current inputs / benchmarks / registry).
+function ccSpec(s){
+  const C=ROUTES.C5; let v=null, name=s.name;
+  if(s.src==='eval'){
+    v={...readVesselInputs(), loadDA:+g('v-load-da')?.value||C.loadDA, disDA:+g('v-dis-da')?.value||C.disDA};
+    if(!name) name=(g('v-name')?.value||'Current vessel')+' (inputs)';
+  } else if(s.src==='bci180'||s.src==='bci182'){
+    v={...(s.src==='bci180'?BCI180:BCI182)}; if(!name) name=v.name;
+  } else if(s.src.startsWith('reg:')){
+    const r=registry.find(x=>String(x.id)===s.src.slice(4));
+    if(r&&r.inputs&&r.inputs.vessel) v={...r.inputs.vessel};
+    if(!name) name=r?r.name:'Registry vessel';
+  }
+  if(!v) v=s.spec?{...s.spec}:{...BCI182};
+  if(!v.loadDA) v.loadDA=C.loadDA; if(!v.disDA) v.disDA=C.disDA;
+  s.spec={...v};
+  return {v, name:name||'Vessel'};
+}
+function ccHire(s,m){
+  if(s.hireType==='fixed') return +s.fixed||0;
+  const idx=s.idx==='180'?(+m.tc + +m.diff):+m.tc;
+  return idx*(+s.pct||0)/100;
+}
+function ccIdxRate(s,m){ return s.idx==='180'?(+m.tc + +m.diff):+m.tc; }
+// Cheapest $/t over full / eco speed. gross=true → C5-equivalent (grossed up for commission).
+function ccCost(v,t,hire,bk,lgo,gross){
+  let best=null;
+  for(const mode of ['warranted','eco']){
+    const d=voyDays(v,t,mode), L=d.lift;
+    const fuel=bunkCost(v,d,mode,bk,lgo), port=(v.loadDA||0)+(v.disDA||0), misc=t.misc||0;
+    const den=L*(gross?1-t.comm:1);
+    const f=(hire*d.tot+fuel+port+misc)/den;
+    const r={f,mode,days:d.tot,lift:L,den,other:fuel+port+misc,
+      parts:{hire:hire*d.tot/den, fuel:fuel/den, port:(port+misc)/den}};
+    if(!best||f<best.f) best=r;
+  }
+  return best;
+}
+// Hire at which ship's $/t equals target. $/t rises linearly with hire in each mode,
+// so min over modes hits the target at the largest per-mode solution.
+function ccBreakEvenHire(v,t,target,bk,lgo,gross){
+  let h=-Infinity;
+  for(const mode of ['warranted','eco']){
+    const d=voyDays(v,t,mode), L=d.lift;
+    const other=bunkCost(v,d,mode,bk,lgo)+(v.loadDA||0)+(v.disDA||0)+(t.misc||0);
+    h=Math.max(h,(target*L*(gross?1-t.comm:1)-other)/d.tot);
+  }
+  return h;
+}
+function initC5Cost(){ if(!cc) ccLoad(); renderC5Cost(); }
+function ccSet(k,val){
+  const num=['tc','bk','diff','lgo','draft','tStep','bStep'];
+  cc.market[k]=num.includes(k)?(+val||0):val;
+  if(k==='tc'||k==='bk'){ g('cc-'+k).value=cc.market[k]; g('cc-'+k+'-r').value=cc.market[k]; }
+  ccSave(); renderC5Cost(true);
+}
+function ccSlot(id,k,val){
+  const s=cc.slots.find(x=>x.id===id); if(!s) return;
+  if(k==='base'){ cc.slots.forEach(x=>x.base=x.id===id); }
+  else if(k==='src'){ s.src=val; s.name=''; }
+  else if(k==='open'){ s.open=!s.open; }
+  else if(k.startsWith('spec.')){ ccSpec(s); s.spec[k.slice(5)]=+val; if(s.src!=='manual'){ s.name=s.name||ccSpec(s).name; s.src='manual'; } }
+  else s[k]=(k==='pct'||k==='fixed')?+val:val;
+  ccSave();
+  // Typing in a field: refresh numbers only so focus isn't lost; structural changes redraw the cards.
+  renderC5Cost(k==='pct'||k==='fixed'||k==='name'||k.startsWith('spec.'));
+}
+function ccAddSlot(){
+  if(cc.slots.length>=4){ toast('Up to 4 ships','err'); return; }
+  const reg=registry.find(r=>r.inputs&&!cc.slots.some(s=>s.src==='reg:'+r.id));
+  cc.slots.push({id:cc.nextId++, src:reg?'reg:'+reg.id:'bci180', name:'', hireType:'pct', pct:100, fixed:25000, idx:'182', base:false, spec:null, open:false});
+  ccSave(); renderC5Cost();
+}
+function ccRemove(id){
+  if(cc.slots.length<=1) return;
+  const wasBase=cc.slots.find(s=>s.id===id)?.base;
+  cc.slots=cc.slots.filter(s=>s.id!==id);
+  if(wasBase) cc.slots[0].base=true;
+  ccSave(); renderC5Cost();
+}
+function ccResetAll(){ cc=ccDefaults(); ccSave(); renderC5Cost(); }
+function ccSlotsHtml(){
+  const regOpts=registry.filter(r=>r.inputs&&r.inputs.vessel)
+    .map(r=>`<option value="reg:${ccEsc(r.id)}">Registry · ${ccEsc(r.name)}</option>`).join('');
+  return cc.slots.map((s,i)=>{
+    const {v,name}=ccSpec(s); const c=CC_COLORS[i%CC_COLORS.length];
+    const srcOpts=`<option value="eval">Current inputs</option><option value="bci182">BCI 182 benchmark</option><option value="bci180">BCI 180 benchmark</option>${regOpts}<option value="manual">Manual specs</option>`
+      .replace(`value="${ccEsc(s.src)}"`,`value="${ccEsc(s.src)}" selected`);
+    const spec=CC_SPEC_FIELDS.map(([k,l])=>`<div><label>${l}</label><input type="number" value="${v[k]??''}" onchange="ccSlot(${s.id},'spec.${k}',this.value)"></div>`).join('');
+    return `<div class="cc-slot ${s.base?'base':''}" style="--cc-c:${c}">
+      <div class="cc-slot-hd"><input value="${ccEsc(s.name||name)}" oninput="ccSlot(${s.id},'name',this.value)" title="Rename">
+        <span class="cc-base-btn ${s.base?'on':''}" onclick="ccSlot(${s.id},'base')" title="Compare the other ships against this one">${s.base?'Baseline':'Set baseline'}</span>
+        ${cc.slots.length>1?`<button class="cc-x" onclick="ccRemove(${s.id})" title="Remove">✕</button>`:''}</div>
+      <div class="cc-row"><span class="lbl">Source</span><select class="grow" onchange="ccSlot(${s.id},'src',this.value)">${srcOpts}</select></div>
+      <div class="cc-row"><span class="lbl">Hire</span>
+        <div class="cc-seg"><button class="${s.hireType==='pct'?'on':''}" onclick="ccSlot(${s.id},'hireType','pct')">% of 5TC</button><button class="${s.hireType==='fixed'?'on':''}" onclick="ccSlot(${s.id},'hireType','fixed')">Fixed</button></div>
+        ${s.hireType==='pct'
+          ?`<input class="grow" type="number" step="0.1" value="${s.pct}" oninput="ccSlot(${s.id},'pct',this.value)"><span class="lbl" style="min-width:0">%</span>`
+          :`<input class="grow" type="number" step="250" value="${s.fixed}" oninput="ccSlot(${s.id},'fixed',this.value)"><span class="lbl" style="min-width:0">$/day</span>`}
+      </div>
+      ${s.hireType==='pct'?`<div class="cc-row"><span class="lbl">Linked to</span><select class="grow" onchange="ccSlot(${s.id},'idx',this.value)" title="Index the hire is linked to"><option value="182" ${s.idx==='182'?'selected':''}>BCI 5TC 182</option><option value="180" ${s.idx==='180'?'selected':''}>BCI 5TC 180</option></select></div>`:''}
+      <div class="cc-spec">${Math.round(v.dwt).toLocaleString()} dwt · ${v.draft}m · TPC ${v.tpc}<br>Full ${v.spd_w_l}/${v.spd_w_b} kn on ${v.con_w_l}/${v.con_w_b} · Eco ${v.spd_e_l}/${v.spd_e_b} kn on ${v.con_e_l}/${v.con_e_b} <span style="opacity:.7">(ldn/bal)</span></div>
+      <div style="margin-top:6px"><a href="#" onclick="ccSlot(${s.id},'open');return false" style="font-size:10.5px;color:var(--accent);text-decoration:none">${s.open?'▾ Hide specs':'▸ Edit specs'}</a></div>
+      ${s.open?`<div class="cc-specgrid">${spec}</div><div class="lbl" style="font-size:10px;margin-top:4px">Editing a spec turns this ship into manual specs.</div>`:''}
+    </div>`;
+  }).join('');
+}
+function ccSeg(el,opts,cur,key){
+  g(el).innerHTML=opts.map(([v,l])=>`<button class="${cur===v?'on':''}" onclick="ccSet('${key}','${v}')">${l}</button>`).join('');
+}
+function ccFmt(x,d=2){ return (x<0?'−':'')+'$'+Math.abs(x).toFixed(d); }
+function ccSigned(x,d=2,u='/t'){ return (x>0?'+':x<0?'−':'')+'$'+Math.abs(x).toFixed(d)+u; }
+function renderC5Cost(numbersOnly){
+  if(!cc) ccLoad();
+  const m=cc.market, t=ccTrade(), gross=m.basis!=='net';
+  if(!numbersOnly){
+    g('cc-slots').innerHTML=ccSlotsHtml();
+    ['tc','bk'].forEach(k=>{ g('cc-'+k).value=m[k]; g('cc-'+k+'-r').value=m[k]; });
+    g('cc-diff').value=m.diff; g('cc-lgo').value=m.lgo; g('cc-draft').value=m.draft;
+    g('cc-tstep').value=m.tStep; g('cc-bstep').value=m.bStep;
+  }
+  ccSeg('cc-basis',[['c5eq','C5-equivalent'],['net','Net cost']],m.basis,'basis');
+  ccSeg('cc-grid-mode',[['delta','vs baseline'],['abs','$/t']],m.gridMode,'gridMode');
+  const rows=cc.slots.map((s,i)=>{ const {v,name}=ccSpec(s); const hire=ccHire(s,m);
+    return {s,v,name,hire,c:CC_COLORS[i%CC_COLORS.length],r:ccCost(v,t,hire,m.bk,m.lgo,gross)}; });
+  const base=rows.find(x=>x.s.base)||rows[0];
+  rows.forEach(x=>{
+    x.dT=x.r.f-base.r.f;
+    x.perVoy=x.dT*x.r.lift; x.voyYr=365/x.r.days; x.perYr=x.perVoy*x.voyYr;
+    const beH=ccBreakEvenHire(x.v,t,base.r.f,m.bk,m.lgo,gross);
+    x.be=x.s.hireType==='pct'?{txt:(beH/ccIdxRate(x.s,m)*100).toFixed(1)+'%',sub:'$'+fmt(beH)+'/day'}:{txt:'$'+fmt(beH),sub:'per day fixed'};
+  });
+  // KPI tiles
+  g('cc-kpis').innerHTML=rows.map(x=>`<div class="kpi" style="--cc-c:${x.c}">
+    <div class="kpi-label">${ccEsc(x.name)}</div>
+    <div class="kpi-value" style="color:${x.c}">$${x.r.f.toFixed(2)}<span style="font-size:12px;font-weight:500">/t</span></div>
+    <div class="kpi-sub">${x.s===base.s?'Baseline':`<span style="color:${x.dT<=0?'var(--green)':'var(--red)'};font-weight:600">${ccSigned(x.dT)}</span> · ${x.dT<=0?'saves':'costs'} $${(Math.abs(x.perYr)/1e6).toFixed(2)}m/yr`}<br>
+    $${fmt(x.hire)}/day · ${x.r.mode==='eco'?'eco':'full speed'}${x.s===base.s?'':` · B/E ${x.be.txt}`}</div></div>`).join('');
+  // Detail table
+  const tot=Math.max(...rows.map(x=>x.r.f));
+  let h=`<thead><tr><th>Ship</th><th>Hire basis</th><th>Hire $/day</th><th>Speed</th><th>Voyage days</th><th>Lift (mt)</th><th>$/t</th><th>vs baseline</th><th>Per voyage</th><th>Per year</th><th>Break-even hire</th><th style="text-align:left">Cost split (hire · fuel · port)</th></tr></thead><tbody>`;
+  rows.forEach(x=>{
+    const p=x.r.parts, w=v=>(v/tot*100).toFixed(1)+'%';
+    const isB=x.s===base.s, cls=x.dT<=0?'pos':'neg';
+    h+=`<tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${x.c};margin-right:6px"></span>${ccEsc(x.name)}</td>
+      <td>${x.s.hireType==='pct'?x.s.pct.toFixed(1)+'% × 5TC '+x.s.idx:'Fixed'}</td><td>${fmt(x.hire)}</td><td>${x.r.mode==='eco'?'Eco':'Full'}</td>
+      <td>${x.r.days.toFixed(2)}</td><td>${fmt(x.r.lift)}</td><td class="hi">$${x.r.f.toFixed(3)}</td>
+      <td class="${isB?'':cls}">${isB?'—':ccSigned(x.dT,3)}</td><td class="${isB?'':cls}">${isB?'—':ccSigned(x.perVoy,0,'')}</td>
+      <td class="${isB?'':cls}">${isB?'—':ccSigned(x.perYr/1e6,2,'m')}</td><td>${isB?'—':x.be.txt+' <span style="color:var(--text3)">('+x.be.sub+')</span>'}</td>
+      <td style="text-align:left"><div class="cc-bar" title="Hire $${p.hire.toFixed(2)} · Fuel $${p.fuel.toFixed(2)} · Port/misc $${p.port.toFixed(2)} per t"><span style="width:${w(p.hire)};background:${x.c}"></span><span style="width:${w(p.fuel)};background:${x.c};opacity:.55"></span><span style="width:${w(p.port)};background:${x.c};opacity:.25"></span></div>
+      <div style="font-size:10px;color:var(--text3);margin-top:2px">$${p.hire.toFixed(2)} · $${p.fuel.toFixed(2)} · $${p.port.toFixed(2)}</div></td></tr>`;
+  });
+  g('cc-table').innerHTML=h+'</tbody>';
+  g('cc-tbl-note').textContent=`5TC 182 $${fmt(m.tc)} · VLSFO $${fmt(m.bk)} · ${gross?'C5-equivalent (incl. '+(t.comm*100).toFixed(2)+'% comm)':'net cost, no commission'} · per year = voyages/yr × lift`;
+  // Grid
+  const others=rows.filter(x=>x.s!==base.s);
+  let sel=rows.find(x=>String(x.s.id)===String(m.gridSel));
+  if(!sel||(m.gridMode==='delta'&&sel.s===base.s)) sel=others[0]||rows[0];
+  g('cc-grid-sel').innerHTML=rows.map(x=>`<option value="${x.s.id}" ${x===sel?'selected':''}>${ccEsc(x.name)}</option>`).join('');
+  const delta=m.gridMode==='delta'&&sel.s!==base.s;
+  const tcs=[-3,-2,-1,0,1,2,3].map(k=>m.tc+k*m.tStep).filter(x=>x>0);
+  const bks=[-3,-2,-1,0,1,2,3].map(k=>m.bk+k*m.bStep).filter(x=>x>0);
+  const val=(tc,bk)=>{ const mm={...m,tc}; const a=ccCost(sel.v,t,ccHire(sel.s,mm),bk,m.lgo,gross).f;
+    return delta?a-ccCost(base.v,t,ccHire(base.s,mm),bk,m.lgo,gross).f:a; };
+  const vals=tcs.map(tc=>bks.map(bk=>val(tc,bk)));
+  const flat=vals.flat(), mx=Math.max(...flat.map(Math.abs)), lo=Math.min(...flat), hi=Math.max(...flat);
+  let gh=`<table class="cc-grid" style="width:100%;border-collapse:separate;border-spacing:3px"><thead><tr><th style="text-align:left">5TC \\ VLSFO</th>${bks.map(b=>`<th>$${b}</th>`).join('')}</tr></thead><tbody>`;
+  tcs.forEach((tc,i)=>{ gh+=`<tr><th style="text-align:left">$${(tc/1000).toFixed(1)}k</th>`;
+    bks.forEach((bk,j)=>{ const v=vals[i][j]; let bg;
+      if(delta){ const a=(0.08+0.5*Math.min(1,Math.abs(v)/(mx||1))).toFixed(2); bg=v<=0?`rgba(26,122,60,${a})`:`rgba(192,48,48,${a})`; }
+      else { const a=(0.06+0.45*((v-lo)/((hi-lo)||1))).toFixed(2); bg=`rgba(217,85,0,${a})`; }
+      gh+=`<td class="${tc===m.tc&&bk===m.bk?'cur':''}" style="background:${bg}">${delta?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2):v.toFixed(2)}</td>`; });
+    gh+='</tr>'; });
+  g('cc-grid').innerHTML=gh+'</tbody></table>';
+  g('cc-grid-title').textContent=delta?`${sel.name} vs ${base.name} ($/t)`:`${sel.name} — implied $/t`;
+  g('cc-grid-note').textContent=delta?'Green = cheaper than baseline, red = dearer. Outlined cell = market point. Fixed-hire ships don\'t move with 5TC.'
+    :'Implied C5 $/t at each 5TC / VLSFO level. Outlined cell = market point.';
+  cc._grid={tcs,bks,vals,delta,title:g('cc-grid-title').textContent};
+  // Chart
+  ccChart(rows,t,gross);
+  cc._rows=rows; cc._base=base;
+}
+function ccChart(rows,t,gross){
+  const m=cc.market, W=560, H=230, P={l:46,r:12,t:10,b:26};
+  const x0=Math.max(200,m.bk-250), x1=m.bk+250, xs=[]; for(let b=x0;b<=x1;b+=10) xs.push(b);
+  const series=rows.map(x=>xs.map(b=>ccCost(x.v,t,x.hire,b,m.lgo,gross).f));
+  const all=series.flat(); let y0=Math.min(...all), y1=Math.max(...all); const pad=(y1-y0)*0.08||0.5; y0-=pad; y1+=pad;
+  const X=b=>P.l+(b-x0)/(x1-x0)*(W-P.l-P.r), Y=v=>P.t+(1-(v-y0)/(y1-y0))*(H-P.t-P.b);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Implied C5 dollars per tonne against bunker price">`;
+  const nT=5; for(let i=0;i<=nT;i++){ const v=y0+(y1-y0)*i/nT, y=Y(v);
+    s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="var(--border)"/><text x="${P.l-6}" y="${y+3}" text-anchor="end">$${v.toFixed(1)}</text>`; }
+  for(let b=Math.ceil(x0/100)*100;b<=x1;b+=100) s+=`<text x="${X(b)}" y="${H-8}" text-anchor="middle">$${b}</text>`;
+  s+=`<line x1="${X(m.bk)}" x2="${X(m.bk)}" y1="${P.t}" y2="${H-P.b}" stroke="var(--text3)" stroke-dasharray="3 3"/>`;
+  series.forEach((ser,i)=>{ const d=ser.map((v,j)=>(j?'L':'M')+X(xs[j]).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+    s+=`<path d="${d}" fill="none" stroke="${rows[i].c}" stroke-width="${rows[i].s.base?2.5:2}" ${rows[i].s.base?'':''}/>`;
+    s+=`<circle cx="${X(m.bk)}" cy="${Y(rows[i].r.f)}" r="3.5" fill="${rows[i].c}"/>`; });
+  // Crossovers vs baseline
+  const bi=rows.findIndex(x=>x.s.base);
+  series.forEach((ser,i)=>{ if(i===bi) return; for(let j=1;j<xs.length;j++){
+    const a=ser[j-1]-series[bi][j-1], b2=ser[j]-series[bi][j];
+    if(a*b2<0){ const fr=a/(a-b2), bx=xs[j-1]+fr*10, by=ser[j-1]+fr*(ser[j]-ser[j-1]);
+      s+=`<circle cx="${X(bx)}" cy="${Y(by)}" r="4" fill="none" stroke="var(--text)" stroke-width="1.2"><title>Crossover ≈ $${Math.round(bx)}/mt</title></circle><text x="${X(bx)}" y="${Y(by)-8}" text-anchor="middle">≈$${Math.round(bx)}</text>`; } } });
+  g('cc-chart').innerHTML=s+'</svg>';
+  g('cc-legend').innerHTML=rows.map(x=>`<span><i style="background:${x.c}"></i>${ccEsc(x.name)}${x.s.base?' (baseline)':''}</span>`).join('')+'<span style="color:var(--text3)">┆ market point · ○ crossover with baseline</span>';
+}
+function ccCopyText(txt){
+  const done=()=>toast('Copied');
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(txt).then(done,()=>ccCopyFallback(txt)); }
+  else ccCopyFallback(txt);
+}
+function ccCopyFallback(txt){
+  const ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); toast('Copied'); }catch(e){ toast('Copy failed','err'); } ta.remove();
+}
+function ccCopy(what){
+  if(!cc||!cc._rows) renderC5Cost();
+  const m=cc.market, gross=m.basis!=='net';
+  if(what==='grid'){ const G=cc._grid;
+    let s=G.title+'\n5TC \\ VLSFO\t'+G.bks.map(b=>'$'+b).join('\t')+'\n';
+    G.tcs.forEach((tc,i)=>{ s+='$'+tc+'\t'+G.vals[i].map(v=>v.toFixed(2)).join('\t')+'\n'; });
+    ccCopyText(s); return; }
+  const b=cc._base;
+  let s=`C5 implied $/t — 5TC 182 $${fmt(m.tc)}/day, VLSFO $${fmt(m.bk)}/mt (${gross?'C5-equivalent incl. commission':'net cost'})\n`;
+  cc._rows.forEach(x=>{ s+=`• ${x.name}: $${x.r.f.toFixed(2)}/t at $${fmt(x.hire)}/day (${x.s.hireType==='pct'?x.s.pct.toFixed(1)+'% of 5TC '+x.s.idx:'fixed'}, ${x.r.mode==='eco'?'eco':'full speed'})`;
+    if(x.s!==b.s) s+=` — ${ccSigned(x.dT)} vs ${b.name} (≈ ${ccSigned(x.perYr/1e6,2,'m')}/yr); break-even ${x.be.txt}`;
+    s+='\n'; });
+  ccCopyText(s);
+}
 </script>
 </body>
 </html>
