@@ -4633,7 +4633,9 @@ function ccCopy(what){
 // Quiet motion only; stops when off screen, when the tab is hidden, or when the OS asks for reduced motion.
 // ═══════════════════════════════════════════════════════════
 const VIZ_KEY='bhpVisuals';
-const THREE_URL='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+// three.js r128 (MIT) is shipped in the repo (vendor/) so it loads from the same site as the tool —
+// work networks that block public CDNs still allow it. The CDN is only a fallback.
+const THREE_URLS=['vendor/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 function vizOn(){ return !document.body.classList.contains('no-visuals'); }
 function reducedMotion(){ return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches; }
 function setVisuals(on){
@@ -4647,9 +4649,12 @@ function cssVar(n,fb){ const v=getComputedStyle(document.documentElement).getPro
 let _threeP=null;
 function loadThree(){
   if(window.THREE) return Promise.resolve(window.THREE);
-  if(!_threeP) _threeP=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=THREE_URL; s.async=true;
-    s.onload=()=>window.THREE?res(window.THREE):rej(new Error('three missing')); s.onerror=()=>{ _threeP=null; rej(new Error('blocked')); };
-    document.head.appendChild(s); });
+  if(!_threeP) _threeP=new Promise((res,rej)=>{
+    const tryAt=i=>{ if(i>=THREE_URLS.length){ _threeP=null; rej(new Error('blocked')); return; }
+      const s=document.createElement('script'); s.src=THREE_URLS[i]; s.async=true;
+      s.onload=()=>window.THREE?res(window.THREE):tryAt(i+1); s.onerror=()=>{ s.remove(); tryAt(i+1); };
+      document.head.appendChild(s); };
+    tryAt(0); });
   return _threeP;
 }
 
