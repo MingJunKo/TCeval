@@ -699,7 +699,8 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
 .cc-specgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:4px 6px; margin-top:6px; }
 .cc-specgrid label { font-size:9.5px; color:var(--text3); display:block; }
 .cc-slot .cc-specgrid input { width:100%; font-size:11.5px; padding:4px 5px; }
-.cc-market { display:grid; grid-template-columns:1.4fr 1.4fr 1fr 1fr 1fr 1fr 1.6fr; gap:12px; align-items:end; }
+.cc-market { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 20px; align-items:end; }
+.cc-market-2 { grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr); margin-top:12px; }
 .cc-sl > div { display:flex; gap:8px; align-items:center; }
 .cc-sl input[type=range] { flex:1; accent-color:var(--accent); }
 .cc-sl input[type=number] { width:86px; }
@@ -719,7 +720,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
 .cc-legend { display:flex; flex-wrap:wrap; gap:14px; margin-top:6px; font-size:11px; color:var(--text2); }
 .cc-legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
 #cc-chart svg text { font-family:var(--mono); font-size:10px; fill:var(--text3); }
-@media (max-width:1100px){ .cc-market{grid-template-columns:1fr 1fr 1fr 1fr;} .cc-two{grid-template-columns:1fr;} }
+@media (max-width:1100px){ .cc-market-2{grid-template-columns:1fr 1fr;} .cc-two{grid-template-columns:1fr;} }
 </style>
 </head>
 <body>
@@ -1178,7 +1179,9 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
             <div class="cc-market">
               <div class="cc-sl"><label class="lbl">5TC BCI 182 ($/day)</label><div><input type="range" id="cc-tc-r" min="8000" max="50000" step="250" oninput="ccSet('tc',this.value)"><input type="number" id="cc-tc" step="250" oninput="ccSet('tc',this.value)"></div></div>
               <div class="cc-sl"><label class="lbl">VLSFO ($/mt)</label><div><input type="range" id="cc-bk-r" min="250" max="1000" step="5" oninput="ccSet('bk',this.value)"><input type="number" id="cc-bk" step="5" oninput="ccSet('bk',this.value)"></div></div>
-              <div class="field"><label class="lbl" style="white-space:nowrap">HSFO · <span id="cc-spread" style="font-weight:400;text-transform:none;letter-spacing:0"></span></label><input type="number" id="cc-hsfo" step="5" oninput="ccSet('hsfo',this.value)"></div>
+              <div class="cc-sl"><label class="lbl" style="white-space:nowrap">HSFO ($/mt) · <span id="cc-spread" style="font-weight:400;text-transform:none;letter-spacing:0"></span></label><div><input type="range" id="cc-hsfo-r" min="150" max="1000" step="5" oninput="ccSet('hsfo',this.value)"><input type="number" id="cc-hsfo" step="5" oninput="ccSet('hsfo',this.value)"></div></div>
+            </div>
+            <div class="cc-market cc-market-2">
               <div class="field"><label class="lbl">5TC 180 − 182 ($/day)</label><input type="number" id="cc-diff" step="50" oninput="ccSet('diff',this.value)"></div>
               <div class="field"><label class="lbl">LSGO ($/mt)</label><input type="number" id="cc-lgo" step="5" oninput="ccSet('lgo',this.value)"></div>
               <div class="field"><label class="lbl">Load draft (m)</label><input type="number" id="cc-draft" step="0.05" oninput="ccSet('draft',this.value)"></div>
@@ -4288,7 +4291,7 @@ function initC5Cost(){ if(!cc) ccLoad(); renderC5Cost(); }
 function ccSet(k,val){
   const num=['tc','bk','hsfo','diff','lgo','draft','tStep','bStep','sStep'];
   cc.market[k]=num.includes(k)?(+val||0):val;
-  if(k==='tc'||k==='bk'){ g('cc-'+k).value=cc.market[k]; g('cc-'+k+'-r').value=cc.market[k]; }
+  if(k==='tc'||k==='bk'||k==='hsfo'){ g('cc-'+k).value=cc.market[k]; g('cc-'+k+'-r').value=cc.market[k]; }
   ccSave(); renderC5Cost(num.includes(k));
   if(k==='bk'||k==='hsfo') ccSpreadNote();
 }
@@ -4431,8 +4434,8 @@ function renderC5Cost(numbersOnly){
   if(!numbersOnly){
     ccScenBar();
     g('cc-slots').innerHTML=ccSlotsHtml();
-    ['tc','bk'].forEach(k=>{ g('cc-'+k).value=m[k]; g('cc-'+k+'-r').value=m[k]; });
-    g('cc-hsfo').value=m.hsfo; g('cc-diff').value=m.diff; g('cc-lgo').value=m.lgo; g('cc-draft').value=m.draft;
+    ['tc','bk','hsfo'].forEach(k=>{ g('cc-'+k).value=m[k]; g('cc-'+k+'-r').value=m[k]; });
+    g('cc-diff').value=m.diff; g('cc-lgo').value=m.lgo; g('cc-draft').value=m.draft;
     g('cc-tstep').value=m.tStep; g('cc-bstep').value=m.bStep; g('cc-sstep').value=m.sStep;
     ccSpreadNote();
   }
