@@ -48,8 +48,19 @@ console.log('\nEngine');
 const t = { dist: 3541, loadRate: 80000, disRate: 30000, turnLoad: 0.5, turnDis: 1.0, comm: 0.0375, weather: 0.05, misc: 10000, loadDraft: 18 };
 const ship = { dwt: 180967, draft: 18.235, tpc: 123.5, constants: 800, spd_w_b: 14, spd_w_l: 14, spd_e_b: 13, spd_e_l: 12.5,
   con_w_b: 52, con_w_l: 52, con_e_b: 33, con_e_l: 36, con_pw: 7, lgo_w_b: .1, lgo_w_l: .1, lgo_e_b: .1, lgo_e_l: .1, lgo_pw: .1 };
-check('Lift = DWT − draft loss − constants', near(lift(ship, t), 180967 - 0.235 * 123.5 * 100 - 800, 1e-6), String(lift(ship, t)));
-check('No draft loss when load draft ≥ SSW draft', lift(BCI182, { ...t, loadDraft: 18.5 }) === 182000 - 800);
+const tOff = { ...t, robMode: 'off' };
+check('Lift = DWT − draft loss − constants (bunkers off)', near(lift(ship, tOff), 180967 - 0.235 * 123.5 * 100 - 800, 1e-6), String(lift(ship, tOff)));
+check('No draft loss when load draft ≥ SSW draft', lift(BCI182, { ...tOff, loadDraft: 18.5 }) === 182000 - 800);
+{ // Auto bunkers on board = laden passage + 3 days reserve at laden consumption (+ LSGO), + idle fuel for discharge waiting
+  const tw = { ...t, robMode: 'auto', robReserve: 3, waitDis: 2 };
+  const sl = 3541 / (12.5 * 24) * 1.05, want = (36 + 0.1) * (sl + 3) + (ship.con_pi ?? 7) * 2;
+  check('Auto bunkers on board (eco)', near(ctx.bunkersOnBoard(ship, tw, 'eco'), want, 1e-9), `${ctx.bunkersOnBoard(ship, tw, 'eco')} vs ${want}`);
+  check('Lift deducts bunkers on board', near(lift(ship, tw, 'eco'), lift(ship, tOff) - want, 1e-9));
+  check('Fixed bunkers on board', lift(ship, { ...t, robMode: 'fixed', robFixed: 650 }) === lift(ship, tOff) - 650);
+  const d0 = voyDays(ship, tOff, 'eco'), d1 = voyDays(ship, { ...tOff, waitLoad: 1.5, waitDis: 2 }, 'eco');
+  check('Waiting days add to voyage days', near(d1.tot - d0.tot, 3.5, 1e-9));
+  const f = ctx.fuelMt({ ...ship, con_pi: 4.5 }, d1, 'eco');
+  check('Waiting burns idle consumption', near(f.w, 4.5 * 3.5, 1e-9)); }
 const M = (v) => buildMatrix({ ...v, loadDA: 175000, disDA: 120000 }, t, 10.5, 550, 1, 40, 175000, 120000, 900);
 check('A benchmark against itself scores 100%', near(modelCoeff(M(BCI182), M(BCI182)), 1, 1e-12));
 { const vm = M(ship), bm = M(BCI180); let sv = 0, sb = 0;

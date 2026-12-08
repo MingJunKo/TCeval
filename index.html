@@ -651,6 +651,18 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
   .nav-item { justify-content: center; padding: 10px; }
   .shell { height: calc(100vh - 52px); }
 }
+/* ── Lift reconciliation ── */
+.lift-prev { margin-top:12px; padding:10px 12px; background:var(--surface2); border-radius:var(--radius-sm); font-size:11.5px; }
+.lift-prev-hd { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:6px; font-size:10px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--text3); }
+.lift-prev-big { font-family:var(--mono); font-size:13px; font-weight:600; color:var(--accent); letter-spacing:0; text-transform:none; }
+.lift-prev-big span { font-size:10px; font-weight:400; color:var(--text3); }
+.rec-table { width:100%; border-collapse:collapse; font-family:var(--mono); font-size:11.5px; margin:4px 0 2px; }
+.rec-table th { font-size:10px; font-weight:600; color:var(--text3); text-align:right; padding:3px 6px; border-bottom:1px solid var(--border); }
+.rec-table td { padding:3px 6px; text-align:right; color:var(--text2); }
+.rec-table td:first-child, .rec-table th:first-child { text-align:left; font-family:var(--sans); }
+.rec-table td:not(:first-child) { white-space:nowrap; }
+.rec-table tr.rec-tot td { border-top:1.5px solid var(--border-med); font-weight:600; color:var(--text); }
+.rec-note { font-size:10.5px; color:var(--text3); margin-top:3px; }
 /* ── CP performance allowance ── */
 .perf-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; padding:8px 10px; background:var(--surface2); border-radius:var(--radius-sm); font-size:11.5px; color:var(--text2); }
 .perf-row input[type=number] { width:58px; padding:3px 6px; font-size:11.5px; }
@@ -844,6 +856,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
                 <div class="field"><label class="lbl">Flag</label><input id="v-flag" type="text" value="Liberia"></div>
                 <div class="field"><label class="lbl">Max Age (yrs)</label><input id="v-maxage" type="number" value="10"></div>
               </div>
+              <div id="lift-preview" class="lift-prev"></div>
             </div>
           </div>
 
@@ -942,6 +955,13 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
                 <div class="field"><label class="lbl">Commission</label><input id="t-comm" type="number" step="0.001" value="0.0375"></div>
                 <div class="field"><label class="lbl">Weather Factor</label><input id="t-weather" type="number" step="0.01" value="0.05"></div>
                 <div class="field"><label class="lbl">Misc Exp (USD)</label><input id="t-misc" type="number" value="10000"></div>
+                <div class="field"><label class="lbl" id="t-wait-load-lbl">Waiting — Port Hedland (days)</label><input id="t-wait-load" type="number" step="0.25" value="0" title="Days at anchor before berthing at the load port. Burns port idle consumption."></div>
+                <div class="field"><label class="lbl" id="t-wait-dis-lbl">Waiting — Qingdao (days)</label><input id="t-wait-dis" type="number" step="0.25" value="0" title="Days at anchor before berthing at the discharge port. Burns port idle consumption."></div>
+                <div class="field"><label class="lbl">Bunkers on board at departure</label>
+                  <select id="t-rob-mode" onchange="robModeChanged()" title="Bunkers on board when leaving the load port take deadweight away from cargo">
+                    <option value="auto">Auto: laden passage + reserve</option><option value="fixed">Fixed (mt)</option></select></div>
+                <div class="field" id="t-rob-reserve-f"><label class="lbl">Bunker reserve (days)</label><input id="t-rob-reserve" type="number" step="0.5" value="3" title="Safety reserve on top of the laden passage, at laden consumption"></div>
+                <div class="field" id="t-rob-fixed-f" style="display:none"><label class="lbl">Bunkers on board (mt)</label><input id="t-rob-fixed" type="number" step="10" value="700"></div>
                 <div class="field"><label class="lbl">Benchmark</label>
                   <select id="v-benchmark">
                     <option value="both">Both BCI 180 &amp; 182</option>
@@ -1230,7 +1250,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
           <div class="g3 gap-sm">
             <div>
               <div class="divider">TCE Calculation</div>
-              <p class="text-sm">1. Lift = DWT − (SSW draft − load draft) × TPC × 100 − constants<br>2. Calculate voyage days (laden + ballast + port times)<br>3. Gross revenue = freight $/t × lift (mt)<br>4. Deduct: port DAs, commissions, bunker cost, misc<br>5. TCE = net revenue ÷ voyage days<br>6. Report MAX(warranted TCE, eco TCE)</p>
+              <p class="text-sm">1. Lift = DWT − (SSW draft − load draft) × TPC × 100 − constants − bunkers on board at departure (laden passage + reserve days at laden consumption, plus idle fuel for discharge-port waiting; or a fixed figure)<br>2. Calculate voyage days (laden + ballast + port times + waiting at load/discharge port; waiting burns port idle consumption)<br>3. Gross revenue = freight $/t × lift (mt)<br>4. Deduct: port DAs, commissions, bunker cost, misc<br>5. TCE = net revenue ÷ voyage days<br>6. Report MAX(warranted TCE, eco TCE)</p>
             </div>
             <div>
               <div class="divider">Model Coefficient</div>
@@ -1409,7 +1429,8 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
 // v3 (Dec 2026): BCI 182 warranted laden 44 → 52 mt/d (14 kn), per Baltic Circular 21/24.
 // v4 (Dec 2026): optional CP performance allowance; Bunker Mid linked to VLSFO; sensitivity base includes age haircut.
 // v5 (Dec 2026): coefficient = Σ vessel TCE ÷ Σ benchmark TCE (was simple average of cell ratios).
-const MODEL_VERSION = 'v5';
+// v6 (Dec 2026): bunkers on board deducted from lift; load/discharge port waiting days.
+const MODEL_VERSION = 'v6';
 let registry = JSON.parse(localStorage.getItem('bhpReg3') || '[]');
 let lastResult = null;
 let ffaMonths = [];
@@ -1421,10 +1442,10 @@ let ageAdjEnabled = false;
 const ROUTES = {
   C5: { label:'Port Hedland → Qingdao · Iron Ore · C5 route',
     dist:3541, loadRate:80000, disRate:30000, turnLoad:0.5, turnDis:1.0,
-    loadDA:175000, disDA:120000, comm:0.0375, weather:0.05, misc:10000, loadDraft:18, freightMid:10.5 },
+    loadDA:175000, disDA:120000, comm:0.0375, weather:0.05, misc:10000, loadDraft:18, freightMid:10.5, waitLoad:0, waitDis:0, loadPortName:'Port Hedland', disPortName:'Qingdao' },
   C3: { label:'Tubarão → Qingdao · Iron Ore · C3 route',
     dist:11365, loadRate:90000, disRate:30000, turnLoad:0.5, turnDis:1.0,
-    loadDA:120000, disDA:120000, comm:0.0375, weather:0.07, misc:10000, loadDraft:17.8, freightMid:24.0 }
+    loadDA:120000, disDA:120000, comm:0.0375, weather:0.07, misc:10000, loadDraft:17.8, freightMid:24.0, waitLoad:0, waitDis:0, loadPortName:'Tubarão', disPortName:'Qingdao' }
 };
 
 const BCI180 = {
@@ -1502,6 +1523,9 @@ function setRoute(route){
   g('t-load-draft').value=R.loadDraft; g('t-comm').value=R.comm; g('t-weather').value=R.weather;
   g('t-misc').value=R.misc; g('v-load-da').value=R.loadDA; g('v-dis-da').value=R.disDA;
   g('route-label').textContent=R.label;
+  g('t-wait-load').value=R.waitLoad||0; g('t-wait-dis').value=R.waitDis||0;
+  g('t-wait-load-lbl').textContent=`Waiting — ${R.loadPortName} (days)`; g('t-wait-dis-lbl').textContent=`Waiting — ${R.disPortName} (days)`;
+  updateLiftPreview();
   const act='padding:4px 12px;border:1px solid var(--accent);border-radius:var(--radius-sm);cursor:pointer;font-size:11px;font-family:var(--sans);font-weight:600;background:var(--accent);color:#fff';
   const inact='padding:4px 12px;border:1px solid var(--border-med);border-radius:var(--radius-sm);cursor:pointer;font-size:11px;font-family:var(--sans);font-weight:600;background:var(--surface);color:var(--text3)';
   g('route-c5-btn').style.cssText=route==='C5'?act:inact;
@@ -1712,29 +1736,51 @@ function perfChanged(){
     if(p.on!==n.on||(n.on&&(p.kn!==n.kn||p.pct!==n.pct))) sb.style.display='block'; }
   if(typeof cc!=='undefined'&&cc&&g('tab-c5cost')?.classList.contains('active')) renderC5Cost(true);
 }
-function lift(v,t){
-  const draftLoss=Math.max(0,(v.draft||t.loadDraft)-t.loadDraft)*v.tpc*100;
-  return v.dwt-draftLoss-v.constants;
+// Bunkers on board on departure from the load port (they take deadweight that can't be cargo).
+// Auto: fuel for the laden passage + reserve days at laden consumption, plus idle fuel for waiting at the
+// discharge port — i.e. the ship rebunkers at/after discharge. Fixed: one figure (mt) for every ship.
+function bunkersOnBoard(v,t,mode){
+  if(t.robMode==='fixed') return Math.max(0,+t.robFixed||0);
+  if(t.robMode==='off') return 0;
+  const m=mode==='warranted'?'w':'e';
+  const sl=v['spd_'+m+'_l']>0?t.dist/(v['spd_'+m+'_l']*24)*(1+(t.weather||0)):0;
+  const reserve=t.robReserve==null?3:+t.robReserve;
+  const daily=(v['con_'+m+'_l']||0)+(v['lgo_'+m+'_l']||0);
+  const idle=(v.con_pi??v.con_pw??5)+(v.lgo_pi||0);
+  return daily*(sl+reserve)+idle*(t.waitDis||0);
 }
+// DWT → cargo lift, step by step (used for the lift and for the reconciliation shown on screen).
+function liftParts(v,t,mode='eco'){
+  const draftLoss=Math.max(0,(v.draft||t.loadDraft)-t.loadDraft)*v.tpc*100;
+  const constants=v.constants||0, rob=bunkersOnBoard(v,t,mode);
+  return {dwt:v.dwt, draftLoss, constants, rob, lift:v.dwt-draftLoss-constants-rob};
+}
+function lift(v,t,mode='eco'){ return liftParts(v,t,mode).lift; }
 
 function voyDays(v,t,mode){
   const sb=mode==='eco'?v.spd_e_b:v.spd_w_b, sl=mode==='eco'?v.spd_e_l:v.spd_w_l;
   const wf=1+t.weather;
   const sb_d=t.dist/(sb*24)*wf, sl_d=t.dist/(sl*24)*wf;
-  const lf=lift(v,t), ld=lf/t.loadRate+(t.turnLoad||0), dd=lf/t.disRate+(t.turnDis||0);
-  return {sb:sb_d,sl:sl_d,ld,dd,tot:sb_d+sl_d+ld+dd,lift:lf};
+  const lf=lift(v,t,mode), ld=lf/t.loadRate+(t.turnLoad||0), dd=lf/t.disRate+(t.turnDis||0);
+  const wl=+t.waitLoad||0, wd=+t.waitDis||0;   // waiting / anchorage days at load and discharge port
+  return {sb:sb_d,sl:sl_d,ld,dd,wl,wd,wait:wl+wd,tot:sb_d+sl_d+ld+dd+wl+wd,lift:lf};
+}
+// Fuel burned over a round voyage (mt): sea at mode consumption, port working, waiting at idle.
+function fuelMt(v,days,mode){
+  const m=mode==='eco'?'e':'w';
+  const b=(v['con_'+m+'_b']||0)*days.sb, l=(v['con_'+m+'_l']||0)*days.sl;
+  const p=(v.con_pw||5)*(days.ld+days.dd), w=(v.con_pi??v.con_pw??5)*(days.wait||0);
+  const lsgo=(v['lgo_'+m+'_b']||0)*days.sb+(v['lgo_'+m+'_l']||0)*days.sl+(v.lgo_pw||0)*(days.ld+days.dd)+(v.lgo_pi||0)*(days.wait||0);
+  return {b,l,p,w,lsfo:b+l+p+w,lsgo};
 }
 
 function bunkCost(v,days,mode,bp,lgp=900){
-  const cb=mode==='eco'?v.con_e_b:v.con_w_b, cl=mode==='eco'?v.con_e_l:v.con_w_l;
-  const lb=mode==='eco'?v.lgo_e_b:v.lgo_w_b, ll=mode==='eco'?v.lgo_e_l:v.lgo_w_l;
-  const lsfo=cb*days.sb+cl*days.sl+(v.con_pw||5)*(days.ld+days.dd);
-  const lsgo=(lb||0)*days.sb+(ll||0)*days.sl+(v.lgo_pw||0)*(days.ld+days.dd);
-  return lsfo*bp+lsgo*lgp;
+  const f=fuelMt(v,days,mode);
+  return f.lsfo*bp+f.lsgo*lgp;
 }
 
 function tce(v,t,fr,bp,mode,ldDA,dsDA,lgp=900){
-  const lf=lift(v,t), days=voyDays(v,t,mode);
+  const lf=lift(v,t,mode), days=voyDays(v,t,mode);
   const gr=fr*lf;
   const net=gr-gr*t.comm-(ldDA||v.loadDA||155000)-(dsDA||v.disDA||120000)-bunkCost(v,days,mode,bp,lgp)-t.misc;
   return {tce:net/days.tot,lift:lf,days,netRev:net,grossRev:gr,bunkCost:bunkCost(v,days,mode,bp,lgp)};
@@ -1780,9 +1826,7 @@ function scrubAdjCoeff(v,t,fMid,bMid,hsfo,fStep,bStep,bM,ldDA,dsDA){
 
 function dailyScrubPrem(v,t,spread,mode){
   const days=voyDays(v,t,mode);
-  const cb=mode==='eco'?v.con_e_b:v.con_w_b, cl=mode==='eco'?v.con_e_l:v.con_w_l;
-  const sea=cb*days.sb+cl*days.sl, port=(v.con_pw||5)*(days.ld+days.dd);
-  return (sea+port)*spread/days.tot;
+  return fuelMt(v,days,mode).lsfo*spread/days.tot;
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -1858,7 +1902,7 @@ function validateInputs(){
   // Lift sanity
   // Same lift formula the model uses: DWT − draft loss (SSW draft above load draft × TPC) − constants
   if(v.dwt>0&&v.tpc>0&&v.draft>0&&t.loadDraft>0){
-    const liftCalc = lift({dwt:v.dwt,draft:v.draft,tpc:v.tpc,constants:v.constants||0},{loadDraft:t.loadDraft});
+    const liftCalc = lift(readVesselInputs(),readTradeInputs(),'eco');
     const draftLoss = Math.max(0,v.draft-t.loadDraft)*v.tpc*100;
     if(liftCalc<=0) errors.push('Computed lift is zero or negative — check DWT, draft, TPC and constants');
     else if(liftCalc<100000) warns.push(`Computed lift of ${Math.round(liftCalc).toLocaleString()} mt seems very low — check draft, TPC, and constants`);
@@ -1911,17 +1955,12 @@ function _runEvaluation(){
     con_e_b:+g('con-e-b').value, con_e_l:+g('con-e-l').value,
     con_pw:+g('con-pw').value, con_pi:+g('con-pi').value,
     lgo_w_b:+g('lgo-w-b').value, lgo_w_l:+g('lgo-w-l').value,
-    lgo_e_b:+g('lgo-e-b').value, lgo_e_l:+g('lgo-e-l').value, lgo_pw:+g('lgo-pw').value,
+    lgo_e_b:+g('lgo-e-b').value, lgo_e_l:+g('lgo-e-l').value, lgo_pw:+g('lgo-pw').value, lgo_pi:+g('lgo-pi').value,
   };
   // vRaw = specs as entered (saved to the registry); v = specs the engine uses (after any CP allowance)
   const vRaw={...vIn}, perf=perfSettings();
   const v=applyPerf(vRaw,perf);
-  const t={
-    dist:+g('t-dist').value, loadRate:+g('t-load-rate').value,
-    disRate:+g('t-dis-rate').value, loadDraft:+g('t-load-draft').value,
-    comm:+g('t-comm').value, weather:+g('t-weather').value, misc:+g('t-misc').value,
-    turnLoad:+g('t-turn-load').value||0, turnDis:+g('t-turn-dis').value||0,
-  };
+  const t=readTradeInputs();
   const bucket=g('p-duration').value;
   const bp=getBucketParams(bucket);
   const fMid=+g('p-freight-mid').value;
@@ -2210,7 +2249,7 @@ let c5Bench = '180';
 
 function impliedFreight(tcRate, vessel, trade, bunkerPrice, mode, loadDA, disDA, lgoPrice){
   const days = voyDays(vessel, trade, mode);
-  const lf   = lift(vessel, trade);
+  const lf   = lift(vessel, trade, mode);
   const bc   = bunkCost(vessel, days, mode, bunkerPrice, lgoPrice||900);
   const portCosts = (loadDA||155000) + (disDA||120000);
   const num = tcRate * days.tot + portCosts + bc + (trade.misc||0);
@@ -2278,12 +2317,19 @@ function renderResults(r){
 
   // Voyage summary calculations
   const mode=r.ref.mode, days=r.ref.days;
-  const cb=mode==='eco'?r.v.con_e_b:r.v.con_w_b, cl=mode==='eco'?r.v.con_e_l:r.v.con_w_l;
-  const lsfo_b=cb*days.sb, lsfo_l=cl*days.sl, lsfo_p=(r.v.con_pw||7)*(days.ld+days.dd);
-  const lsfo_tot=lsfo_b+lsfo_l+lsfo_p;
-  const lgo_b=(mode==='eco'?r.v.lgo_e_b:r.v.lgo_w_b)||0;
-  const lgo_l=(mode==='eco'?r.v.lgo_e_l:r.v.lgo_w_l)||0;
-  const lgo_tot=lgo_b*days.sb+lgo_l*days.sl+(r.v.lgo_pw||0)*(days.ld+days.dd);
+  const fu=fuelMt(r.v,days,mode);
+  const lsfo_b=fu.b, lsfo_l=fu.l, lsfo_p=fu.p+fu.w, lsfo_tot=fu.lsfo, lgo_tot=fu.lsgo;
+  // DWT → lift reconciliation for the vessel and both index ships (same mode, same trade)
+  const lpV=liftParts(r.v,r.t,mode), lp180=liftParts(BCI180,r.t,mode), lp182=liftParts(BCI182,r.t,mode);
+  const robTxt=(r.t.robMode==='fixed')?'fixed':`laden passage + ${r.t.robReserve??3} d reserve${(r.t.waitDis||0)>0?' + disch waiting':''}`;
+  const recRow=(lbl,k,sign,strong)=>`<tr${strong?' class="rec-tot"':''}><td>${lbl}</td>${[lpV,lp180,lp182].map(p=>`<td>${sign&&p[k]>0.5?'−':''}${fmt(p[k])}</td>`).join('')}</tr>`;
+  const liftRecHtml=`<table class="rec-table"><thead><tr><th></th><th>${ccEsc(r.v.name)}</th><th>BCI 180</th><th>BCI 182</th></tr></thead><tbody>
+    ${recRow('Summer DWT','dwt')}
+    ${recRow('Draft loss','draftLoss',true)}
+    ${recRow('Constants','constants',true)}
+    ${recRow('Bunkers on board','rob',true)}
+    ${recRow('Cargo lift','lift',false,true)}</tbody></table>
+    <div class="rec-note">At ${mode} speed (the mode the vessel's TCE uses), loading to ${r.t.loadDraft} m. Draft loss = (SSW draft − load draft) × TPC × 100. Bunkers on board = ${robTxt}.</div>`;
   const portCost=(r.v.loadDA||155000)+(r.v.disDA||120000);
 
   // ── INSIGHT ENGINE ─────────────────────────────────────────
@@ -2293,7 +2339,7 @@ function renderResults(r){
   const bci180Days = voyDays(BCI180, r.t, r.ref.mode);
   const bci180Con_b = r.ref.mode==='eco' ? BCI180.con_e_b : BCI180.con_w_b;
   const bci180Con_l = r.ref.mode==='eco' ? BCI180.con_e_l : BCI180.con_w_l;
-  const bci180Lsfo = bci180Con_b*bci180Days.sb + bci180Con_l*bci180Days.sl + (BCI180.con_pw||5)*(bci180Days.ld+bci180Days.dd);
+  const bci180Lsfo = fuelMt(BCI180,bci180Days,r.ref.mode).lsfo;
   const vesselLsfo = lsfo_tot;
   const fuelDiff = bci180Lsfo - vesselLsfo; // positive = vessel burns less
   const fuelDiffPct = ((fuelDiff/bci180Lsfo)*100).toFixed(1);
@@ -2445,10 +2491,11 @@ function renderResults(r){
         <div class="card-header"><span class="card-title"><span class="dot"></span>Voyage Summary — Mid-Point</span></div>
         <div class="card-body" style="padding:10px 14px">
           <div class="cmp-row"><span class="lbl">Loadable cargo</span><span class="val">${fmt(r.ref.lift)} mt</span></div>
-          <div class="cmp-row"><span class="lbl">Ballast / laden / port</span><span class="val">${days.sb.toFixed(1)} / ${days.sl.toFixed(1)} / ${(days.ld+days.dd).toFixed(1)} days</span></div>
+          ${liftRecHtml}
+          <div class="cmp-row"><span class="lbl">Ballast / laden / port${days.wait>0?' / waiting':''}</span><span class="val">${days.sb.toFixed(1)} / ${days.sl.toFixed(1)} / ${(days.ld+days.dd).toFixed(1)}${days.wait>0?' / '+days.wait.toFixed(1):''} days</span></div>
           <div class="cmp-row"><span class="lbl">Round voyage total</span><span class="val">${days.tot.toFixed(1)} days</span></div>
           <div class="cmp-row" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border)">
-            <span class="lbl">LSFO ballast / laden / port</span><span class="val">${lsfo_b.toFixed(1)} / ${lsfo_l.toFixed(1)} / ${lsfo_p.toFixed(1)} mt</span>
+            <span class="lbl">LSFO ballast / laden / port${days.wait>0?' + waiting':''}</span><span class="val">${lsfo_b.toFixed(1)} / ${lsfo_l.toFixed(1)} / ${lsfo_p.toFixed(1)} mt</span>
           </div>
           <div class="cmp-row"><span class="lbl" style="font-weight:600">Total LSFO consumed</span><span class="val" style="color:var(--accent);font-weight:600">${lsfo_tot.toFixed(1)} mt</span></div>
           ${lgo_tot>0?`<div class="cmp-row"><span class="lbl">Total LSGO consumed</span><span class="val">${lgo_tot.toFixed(1)} mt</span></div>`:''}
@@ -2539,10 +2586,7 @@ function renderScrubber(r, benchSel, spreadOvr){
 
   // Consumption factor (mt/day effective for scrubber calculation)
   const days=voyDays(r.v,r.t,r.ref.mode);
-  const cb=r.ref.mode==='eco'?r.v.con_e_b:r.v.con_w_b;
-  const cl=r.ref.mode==='eco'?r.v.con_e_l:r.v.con_w_l;
-  const sea=cb*days.sb+cl*days.sl, port=(r.v.con_pw||7)*(days.ld+days.dd);
-  const dailyFactor=(sea+port)/days.tot;
+  const dailyFactor=fuelMt(r.v,days,r.ref.mode).lsfo/days.tot;
 
   // Active spread — override or fallback to evaluation spread
   const activeSpread = (spreadOvr != null) ? spreadOvr : r.spread;
@@ -3220,11 +3264,7 @@ function _buildExcel(r){
   // ─────────────────────────────────────────────────────────
   const ws6={};
   const days6=voyDays(r.v,r.t,r.ref.mode);
-  const cb6=r.ref.mode==='eco'?r.v.con_e_b:r.v.con_w_b;
-  const cl6=r.ref.mode==='eco'?r.v.con_e_l:r.v.con_w_l;
-  const sea6=cb6*days6.sb+cl6*days6.sl;
-  const port6=(r.v.con_pw||7)*(days6.ld+days6.dd);
-  const factor6=(sea6+port6)/days6.tot;
+  const factor6=fuelMt(r.v,days6,r.ref.mode).lsfo/days6.tot;
   ws6['A1']={t:'s',v:'SCRUBBER ANALYSIS'};
   ws6['A2']={t:'s',v:'Vessel'};ws6['B2']={t:'s',v:r.v.name};
   ws6['A3']={t:'s',v:'Scrubber Fitted'};ws6['B3']={t:'s',v:r.v.scrubber?'Yes':'No'};
@@ -3427,9 +3467,35 @@ const RC_FIELDS=[
   ['freight','Freight ($/t)',0.05],['weather','Sea margin',0.01],['dist','Distance (nm)',1],
   ['loadDraft','Load draft (m)',0.1],['loadRate','Load rate (mt/d)',1000],['disRate','Disch rate (mt/d)',1000],
   ['turnLoad','Turn time load (d)',0.1],['turnDis','Turn time disch (d)',0.1],
-  ['loadDA','Load port DA ($)',1000],['disDA','Disch port DA ($)',1000],['misc','Misc ($)',1000]
+  ['loadDA','Load port DA ($)',1000],['disDA','Disch port DA ($)',1000],['misc','Misc ($)',1000],
+  ['waitLoad','Waiting load port (d)',0.25],['waitDis','Waiting disch port (d)',0.25]
 ];
 let rcInit=false;
+function readTradeInputs(){
+  const n=id=>+g(id)?.value||0;
+  return { dist:n('t-dist'), loadRate:n('t-load-rate'), disRate:n('t-dis-rate'), loadDraft:n('t-load-draft'),
+    comm:n('t-comm'), weather:n('t-weather'), misc:n('t-misc'), turnLoad:n('t-turn-load'), turnDis:n('t-turn-dis'),
+    waitLoad:n('t-wait-load'), waitDis:n('t-wait-dis'),
+    robMode:g('t-rob-mode')?.value||'auto', robReserve:g('t-rob-reserve')?.value===''?3:n('t-rob-reserve'), robFixed:n('t-rob-fixed') };
+}
+function robModeChanged(){
+  const fixed=g('t-rob-mode').value==='fixed';
+  g('t-rob-reserve-f').style.display=fixed?'none':''; g('t-rob-fixed-f').style.display=fixed?'':'none';
+  updateLiftPreview();
+}
+// Live DWT → lift readout on the Vessel Inputs page, for sense-checking before running.
+function updateLiftPreview(){
+  const el=g('lift-preview'); if(!el) return;
+  const v=applyPerf(readVesselInputs(),perfSettings()), t=readTradeInputs();
+  if(!(v.dwt>0&&v.tpc>0&&v.draft>0&&t.loadDraft>0&&t.dist>0)){ el.innerHTML='<span style="color:var(--text3)">Enter DWT, draft, TPC and load draft to see the lift.</span>'; return; }
+  const e=liftParts(v,t,'eco'), w=liftParts(v,t,'warranted');
+  const row=(lbl,k,neg,tot)=>`<tr${tot?' class="rec-tot"':''}><td>${lbl}</td><td>${neg&&e[k]>0.5?'−':''}${fmt(e[k])}</td><td>${neg&&w[k]>0.5?'−':''}${fmt(w[k])}</td></tr>`;
+  const robLbl=t.robMode==='fixed'?'Bunkers on board (fixed)':`Bunkers on board (laden passage + ${t.robReserve} d reserve${t.waitDis>0?' + disch waiting':''})`;  // wide card, full label fits
+  el.innerHTML=`<div class="lift-prev-hd"><span>Cargo lift at ${t.loadDraft} m load draft</span><span class="lift-prev-big">${fmt(e.lift)} mt <span>eco</span> · ${fmt(w.lift)} mt <span>full</span></span></div>
+    <table class="rec-table"><thead><tr><th></th><th>Eco</th><th>Full speed</th></tr></thead><tbody>
+    ${row('Summer DWT','dwt')}${row('Draft loss','draftLoss',true)}${row('Constants','constants',true)}${row(robLbl,'rob',true)}${row('Cargo lift','lift',false,true)}</tbody></table>
+    ${e.draftLoss>0?'':'<div class="rec-note">No draft loss: load draft is at or above the SSW draft.</div>'}`;
+}
 function readVesselInputs(){
   const n=id=>+g(id).value;
   return { name:g('v-name').value, built:n('v-built'), dwt:n('v-dwt'), draft:n('v-draft'),
@@ -3437,7 +3503,7 @@ function readVesselInputs(){
     spd_w_b:n('spd-w-b'), spd_w_l:n('spd-w-l'), spd_e_b:n('spd-e-b'), spd_e_l:n('spd-e-l'),
     con_w_b:n('con-w-b'), con_w_l:n('con-w-l'), con_e_b:n('con-e-b'), con_e_l:n('con-e-l'),
     con_pw:n('con-pw'), con_pi:n('con-pi'),
-    lgo_w_b:n('lgo-w-b'), lgo_w_l:n('lgo-w-l'), lgo_e_b:n('lgo-e-b'), lgo_e_l:n('lgo-e-l'), lgo_pw:n('lgo-pw') };
+    lgo_w_b:n('lgo-w-b'), lgo_w_l:n('lgo-w-l'), lgo_e_b:n('lgo-e-b'), lgo_e_l:n('lgo-e-l'), lgo_pw:n('lgo-pw'), lgo_pi:n('lgo-pi') };
 }
 function initRouteCompare(force){
   if(rcInit&&!force){ renderRouteCompare(); return; }
@@ -3456,7 +3522,9 @@ function initRouteCompare(force){
 }
 function rcRoute(r){
   const o={}; RC_FIELDS.forEach(([k])=>o[k]=+g(`rc-${r}-${k}`).value);
-  o.comm=+g('rc-comm').value; return o;
+  o.comm=+g('rc-comm').value;
+  const it=readTradeInputs(); o.robMode=it.robMode; o.robReserve=it.robReserve; o.robFixed=it.robFixed;   // same bunkers-on-board basis as Inputs
+  return o;
 }
 // Freight on route B that gives the same vessel TCE as route A (bisection; mode may switch)
 function rcBreakeven(v,t,target,bp,lgp){
@@ -3494,6 +3562,7 @@ function renderRouteCompare(){
     ${row('Ballast days',x=>td(x.days.sb.toFixed(2)))}
     ${row('Laden days',x=>td(x.days.sl.toFixed(2)))}
     ${row('Port days',x=>td((x.days.ld+x.days.dd).toFixed(2)))}
+    ${row('Waiting days',x=>td((x.days.wait||0).toFixed(2)))}
     ${row('Total voyage days',x=>td(x.days.tot.toFixed(2)),1)}
     ${row('Gross freight ($)',x=>td(fmt(x.grossRev)))}
     ${row('Commission ($)',x=>neg(comm(x)))}
@@ -4008,6 +4077,8 @@ try{ const ps=JSON.parse(localStorage.getItem('bhpPerf')||'null');
 initBucketDisplay();
 initFfaGrid();
 renderVoyageHistory();
+g('tab-inputs')?.addEventListener('input',()=>{ clearTimeout(window._lpT); window._lpT=setTimeout(updateLiftPreview,120); });
+updateLiftPreview();
 // ═══════════════════════════════════════════════════════════
 // C5 $/t COMPARE
 // Concluded hire (% of 5TC or fixed) → implied C5 $/t, across ships.
@@ -4040,9 +4111,12 @@ function ccLoad(){
 }
 function ccSave(){ try{ localStorage.setItem(CC_KEY,JSON.stringify(cc,(k,v)=>k.startsWith('_')?undefined:v)); }catch(e){} }
 function ccTrade(){
-  const C=ROUTES.C5;
+  const C=ROUTES.C5, it=readTradeInputs(), onC5=activeRoute==='C5';
+  // Waiting days come from Vessel Inputs when it is set to C5; bunkers-on-board settings always do.
   return {dist:C.dist, loadRate:C.loadRate, disRate:C.disRate, turnLoad:C.turnLoad, turnDis:C.turnDis,
-    comm:C.comm, weather:C.weather, misc:C.misc, loadDraft:+cc.market.draft||C.loadDraft};
+    comm:C.comm, weather:C.weather, misc:C.misc, loadDraft:+cc.market.draft||C.loadDraft,
+    waitLoad:onC5?it.waitLoad:(C.waitLoad||0), waitDis:onC5?it.waitDis:(C.waitDis||0),
+    robMode:it.robMode, robReserve:it.robReserve, robFixed:it.robFixed};
 }
 const CC_SPEC_FIELDS=[['dwt','DWT'],['draft','SSW draft'],['tpc','TPC'],['constants','Constants'],
   ['spd_w_b','Full bal kn'],['con_w_b','Full bal mt'],['spd_w_l','Full ldn kn'],['con_w_l','Full ldn mt'],
