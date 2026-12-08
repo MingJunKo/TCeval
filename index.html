@@ -651,6 +651,8 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
   .nav-item { justify-content: center; padding: 10px; }
   .shell { height: calc(100vh - 52px); }
 }
+/* ── Registry loaded note ── */
+.reg-note { margin:12px 22px 0; padding:9px 14px; background:var(--accent-light); border:1px solid var(--accent); border-radius:var(--radius-sm); font-size:12px; color:var(--text2); display:flex; justify-content:space-between; align-items:flex-start; gap:12px; line-height:1.6; }
 /* ── Lift reconciliation ── */
 .lift-prev { margin-top:12px; padding:10px 12px; background:var(--surface2); border-radius:var(--radius-sm); font-size:11.5px; }
 .lift-prev-hd { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:6px; font-size:10px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--text3); }
@@ -835,6 +837,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
           <button class="run-btn" style="width:auto;padding:10px 24px" onclick="runEvaluation()">▶ Run Evaluation</button>
         </div>
       </div>
+      <div id="reg-loaded-note" class="reg-note" style="display:none"></div>
 
       <div class="g2" style="gap:16px;align-items:start;padding:18px 22px 32px">
         <!-- LEFT -->
@@ -888,7 +891,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
             <div class="card-header"><span class="card-title"><span class="dot"></span>Port Costs</span></div>
             <div class="card-body">
               <div class="g2 gap-sm">
-                <div class="field"><label class="lbl">Load Port DA (USD)</label><input id="v-load-da" type="number" value="175000"></div>
+                <div class="field"><label class="lbl">Load Port DA (USD)</label><input id="v-load-da" type="number" value="195000"></div>
                 <div class="field"><label class="lbl">Disport DA (USD)</label><input id="v-dis-da" type="number" value="120000"></div>
               </div>
             </div>
@@ -962,6 +965,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
                     <option value="auto">Auto: laden passage + reserve</option><option value="fixed">Fixed (mt)</option></select></div>
                 <div class="field" id="t-rob-reserve-f"><label class="lbl">Bunker reserve (days)</label><input id="t-rob-reserve" type="number" step="0.5" value="3" title="Safety reserve on top of the laden passage, at laden consumption"></div>
                 <div class="field" id="t-rob-fixed-f" style="display:none"><label class="lbl">Bunkers on board (mt)</label><input id="t-rob-fixed" type="number" step="10" value="700"></div>
+                <div class="field" id="t-rob-ballast-f" style="display:flex;align-items:flex-end"><label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text2);cursor:pointer;padding-bottom:8px" title="Carry bunkers for the discharge port stay and the return ballast passage as well, i.e. no rebunkering at the discharge port"><input type="checkbox" id="t-rob-ballast" onchange="updateLiftPreview()" style="accent-color:var(--accent)"> Include return ballast bunkers</label></div>
                 <div class="field"><label class="lbl">Benchmark</label>
                   <select id="v-benchmark">
                     <option value="both">Both BCI 180 &amp; 182</option>
@@ -1003,6 +1007,13 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
                 <div class="field"><label class="lbl">Delivery Date</label><input id="c-delivery" type="date" value="2026-04-01" onchange="onDeliveryChange()"></div>
                 <div class="field"><label class="lbl">Duration (months)</label><input id="c-dur-months" type="number" step="1" min="1" max="60" value="12" placeholder="e.g. 12" onchange="calcRedelivery()"></div>
                 <div class="field"><label class="lbl">Redelivery Date</label><input id="c-redelivery" type="date" value="2027-04-01" onchange="onRedeliveryChange()"></div>
+              </div>
+              <div class="field mb8">
+                <label class="lbl">Coefficient method</label>
+                <select id="coef-method" onchange="try{localStorage.setItem('bhpCoefMethod',this.value)}catch(e){};if(lastResult)g('stale-banner').style.display='block'" title="How the 25 grid cells are combined into one coefficient — see Methodology">
+                  <option value="weighted">TCE-weighted: Σ vessel TCE ÷ Σ BCI TCE (v5+)</option>
+                  <option value="classic">Classic: average of the 25 cell ratios (to v4)</option>
+                </select>
               </div>
               <div class="field mb8">
                 <label class="lbl">Duration Bucket</label>
@@ -1254,7 +1265,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
             </div>
             <div>
               <div class="divider">Model Coefficient</div>
-              <p class="text-sm">For each (freight, bunker) cell in the 5×5 matrix:<br>Coefficient = Vessel TCE ÷ BCI TCE<br><br>Model coefficient = total vessel TCE ÷ total BCI TCE across the 25 cells in the evaluation range for the selected duration bucket (a TCE-weighted average of the cell ratios, so cells where the benchmark barely breaks even don't dominate).<br><br>Cells where either TCE is negative are excluded.</p>
+              <p class="text-sm">For each (freight, bunker) cell in the 5×5 matrix:<br>Coefficient = Vessel TCE ÷ BCI TCE<br><br>Model coefficient, two methods (choose on Inputs → Pricing):<br>• TCE-weighted (v5+, default): total vessel TCE ÷ total BCI TCE across the 25 cells — each cell's ratio counts in proportion to the BCI TCE in it, so cells where the benchmark barely breaks even don't dominate.<br>• Classic (to v4): simple average of the 25 cell ratios.<br><br>Cells where either TCE is negative are excluded.</p>
             </div>
             <div>
               <div class="divider">Fair Value</div>
@@ -1442,7 +1453,7 @@ let ageAdjEnabled = false;
 const ROUTES = {
   C5: { label:'Port Hedland → Qingdao · Iron Ore · C5 route',
     dist:3541, loadRate:80000, disRate:30000, turnLoad:0.5, turnDis:1.0,
-    loadDA:175000, disDA:120000, comm:0.0375, weather:0.05, misc:10000, loadDraft:18, freightMid:10.5, waitLoad:0, waitDis:0, loadPortName:'Port Hedland', disPortName:'Qingdao' },
+    loadDA:195000, disDA:120000, comm:0.0375, weather:0.05, misc:10000, loadDraft:18, freightMid:10.5, waitLoad:0, waitDis:0, loadPortName:'Port Hedland', disPortName:'Qingdao' },
   C3: { label:'Tubarão → Qingdao · Iron Ore · C3 route',
     dist:11365, loadRate:90000, disRate:30000, turnLoad:0.5, turnDis:1.0,
     loadDA:120000, disDA:120000, comm:0.0375, weather:0.07, misc:10000, loadDraft:17.8, freightMid:24.0, waitLoad:0, waitDis:0, loadPortName:'Tubarão', disPortName:'Qingdao' }
@@ -1747,7 +1758,16 @@ function bunkersOnBoard(v,t,mode){
   const reserve=t.robReserve==null?3:+t.robReserve;
   const daily=(v['con_'+m+'_l']||0)+(v['lgo_'+m+'_l']||0);
   const idle=(v.con_pi??v.con_pw??5)+(v.lgo_pi||0);
-  return daily*(sl+reserve)+idle*(t.waitDis||0);
+  let rob=daily*(sl+reserve)+idle*(t.waitDis||0);
+  if(t.robBallast){
+    // Also carry enough for the discharge port stay and the return ballast passage (no rebunkering at discharge).
+    // Discharge days use the lift before bunkers — the difference is a fraction of an hour.
+    const sb=v['spd_'+m+'_b']>0?t.dist/(v['spd_'+m+'_b']*24)*(1+(t.weather||0)):0;
+    const pre=v.dwt-Math.max(0,(v.draft||t.loadDraft)-t.loadDraft)*v.tpc*100-(v.constants||0);
+    const dd=(t.disRate>0?pre/t.disRate:0)+(t.turnDis||0);
+    rob+=((v['con_'+m+'_b']||0)+(v['lgo_'+m+'_b']||0))*sb+((v.con_pw||5)+(v.lgo_pw||0))*dd;
+  }
+  return rob;
 }
 // DWT → cargo lift, step by step (used for the lift and for the reconciliation shown on screen).
 function liftParts(v,t,mode='eco'){
@@ -1803,12 +1823,17 @@ function buildMatrix(v,t,fMid,bMid,fStep,bStep,ldDA,dsDA,lgp){
 // Model coefficient = Σ vessel TCE ÷ Σ benchmark TCE over the 5×5 cells where both are positive.
 // This is the TCE-weighted average of the cell ratios: cells where the benchmark barely earns
 // (high bunkers / low freight) no longer dominate, so the coefficient stays stable at extremes.
-function modelCoeff(vM,bM){
-  const {m,fs,bs}=vM; let sv=0,sb=0;
+// Two methods (switch on Vessel Inputs → Pricing):
+//   'weighted' (v5+): Σ vessel TCE ÷ Σ benchmark TCE
+//   'classic'  (to v4): simple average of the 25 cell ratios
+function coefMethod(){ return (typeof document!=='undefined'&&document.getElementById('coef-method')?.value)||'weighted'; }
+function modelCoeff(vM,bM,method=coefMethod()){
+  const {m,fs,bs}=vM; let sv=0,sb=0,sr=0,n=0;
   fs.forEach(f=>bs.forEach(b=>{
     const vt=m[f][b].tce, bt=bM.m[f][b].tce;
-    if(vt>0&&bt>0){sv+=vt;sb+=bt;}
+    if(vt>0&&bt>0){sv+=vt;sb+=bt;sr+=vt/bt;n++;}
   }));
+  if(method==='classic') return n>0?sr/n:1;
   return sb>0?sv/sb:1;
 }
 
@@ -1819,9 +1844,9 @@ function scrubAdjCoeff(v,t,fMid,bMid,hsfo,fStep,bStep,bM,ldDA,dsDA){
   fs.forEach(f=>bs.forEach((b)=>{
     const hb=Math.max(100,b-spread);
     const vt=bestTce(v,t,f,hb,ldDA,dsDA).tce, bt=bM.m[f][b].tce;
-    if(vt>0&&bt>0){tot+=vt;cnt+=bt;}
+    if(vt>0&&bt>0){ if(coefMethod()==='classic'){tot+=vt/bt;cnt++;} else {tot+=vt;cnt+=bt;} }
   }));
-  return cnt>0?tot/cnt:1;   // Σ vessel TCE ÷ Σ benchmark TCE, same basis as modelCoeff
+  return cnt>0?tot/cnt:1;   // same method as modelCoeff
 }
 
 function dailyScrubPrem(v,t,spread,mode){
@@ -2005,7 +2030,8 @@ function _runEvaluation(){
     dlyPrem=dailyScrubPrem(v,t,spread,ref.mode);
   }
 
-  lastResult={v,vRaw,perf,t,vM,b180M,b182M,c180,c182,c180Raw,c182Raw,ageAdj,
+  const formSnap={form:captureInputsForm(), ffa:ffaMonths.map(m=>({d:isoDay(m.date),ffa:m.ffa})), route:activeRoute, ageAdjOn:ageAdjEnabled};
+  lastResult={formSnap,v,vRaw,perf,t,vM,b180M,b182M,c180,c182,c180Raw,c182Raw,ageAdj,
     fv180,fv182,sAdj180,sAdj182,dlyPrem,spread,vlsfo,hsfo,ref,ref180,ref182,
     waFfa,dur,durMo,del,rdel,fMid,bMid,fStep,bStep,lgo,routeLabel,
     date:new Date().toISOString()};
@@ -2321,7 +2347,7 @@ function renderResults(r){
   const lsfo_b=fu.b, lsfo_l=fu.l, lsfo_p=fu.p+fu.w, lsfo_tot=fu.lsfo, lgo_tot=fu.lsgo;
   // DWT → lift reconciliation for the vessel and both index ships (same mode, same trade)
   const lpV=liftParts(r.v,r.t,mode), lp180=liftParts(BCI180,r.t,mode), lp182=liftParts(BCI182,r.t,mode);
-  const robTxt=(r.t.robMode==='fixed')?'fixed':`laden passage + ${r.t.robReserve??3} d reserve${(r.t.waitDis||0)>0?' + disch waiting':''}`;
+  const robTxt=(r.t.robMode==='fixed')?'fixed':`laden passage + ${r.t.robReserve??3} d reserve${(r.t.waitDis||0)>0?' + disch waiting':''}${r.t.robBallast?' + discharge port and return ballast':''}`;
   const recRow=(lbl,k,sign,strong)=>`<tr${strong?' class="rec-tot"':''}><td>${lbl}</td>${[lpV,lp180,lp182].map(p=>`<td>${sign&&p[k]>0.5?'−':''}${fmt(p[k])}</td>`).join('')}</tr>`;
   const liftRecHtml=`<table class="rec-table"><thead><tr><th></th><th>${ccEsc(r.v.name)}</th><th>BCI 180</th><th>BCI 182</th></tr></thead><tbody>
     ${recRow('Summer DWT','dwt')}
@@ -3476,11 +3502,13 @@ function readTradeInputs(){
   return { dist:n('t-dist'), loadRate:n('t-load-rate'), disRate:n('t-dis-rate'), loadDraft:n('t-load-draft'),
     comm:n('t-comm'), weather:n('t-weather'), misc:n('t-misc'), turnLoad:n('t-turn-load'), turnDis:n('t-turn-dis'),
     waitLoad:n('t-wait-load'), waitDis:n('t-wait-dis'),
-    robMode:g('t-rob-mode')?.value||'auto', robReserve:g('t-rob-reserve')?.value===''?3:n('t-rob-reserve'), robFixed:n('t-rob-fixed') };
+    robMode:g('t-rob-mode')?.value||'auto', robReserve:g('t-rob-reserve')?.value===''?3:n('t-rob-reserve'), robFixed:n('t-rob-fixed'),
+    robBallast:!!g('t-rob-ballast')?.checked };
 }
 function robModeChanged(){
   const fixed=g('t-rob-mode').value==='fixed';
   g('t-rob-reserve-f').style.display=fixed?'none':''; g('t-rob-fixed-f').style.display=fixed?'':'none';
+  g('t-rob-ballast-f').style.display=fixed?'none':'flex';
   updateLiftPreview();
 }
 // Live DWT → lift readout on the Vessel Inputs page, for sense-checking before running.
@@ -3490,7 +3518,7 @@ function updateLiftPreview(){
   if(!(v.dwt>0&&v.tpc>0&&v.draft>0&&t.loadDraft>0&&t.dist>0)){ el.innerHTML='<span style="color:var(--text3)">Enter DWT, draft, TPC and load draft to see the lift.</span>'; return; }
   const e=liftParts(v,t,'eco'), w=liftParts(v,t,'warranted');
   const row=(lbl,k,neg,tot)=>`<tr${tot?' class="rec-tot"':''}><td>${lbl}</td><td>${neg&&e[k]>0.5?'−':''}${fmt(e[k])}</td><td>${neg&&w[k]>0.5?'−':''}${fmt(w[k])}</td></tr>`;
-  const robLbl=t.robMode==='fixed'?'Bunkers on board (fixed)':`Bunkers on board (laden passage + ${t.robReserve} d reserve${t.waitDis>0?' + disch waiting':''})`;  // wide card, full label fits
+  const robLbl=t.robMode==='fixed'?'Bunkers on board (fixed)':`Bunkers on board (laden passage + ${t.robReserve} d reserve${t.waitDis>0?' + disch waiting':''}${t.robBallast?' + return ballast':''})`;  // wide card, full label fits
   el.innerHTML=`<div class="lift-prev-hd"><span>Cargo lift at ${t.loadDraft} m load draft</span><span class="lift-prev-big">${fmt(e.lift)} mt <span>eco</span> · ${fmt(w.lift)} mt <span>full</span></span></div>
     <table class="rec-table"><thead><tr><th></th><th>Eco</th><th>Full speed</th></tr></thead><tbody>
     ${row('Summer DWT','dwt')}${row('Draft loss','draftLoss',true)}${row('Constants','constants',true)}${row(robLbl,'rob',true)}${row('Cargo lift','lift',false,true)}</tbody></table>
@@ -3523,7 +3551,7 @@ function initRouteCompare(force){
 function rcRoute(r){
   const o={}; RC_FIELDS.forEach(([k])=>o[k]=+g(`rc-${r}-${k}`).value);
   o.comm=+g('rc-comm').value;
-  const it=readTradeInputs(); o.robMode=it.robMode; o.robReserve=it.robReserve; o.robFixed=it.robFixed;   // same bunkers-on-board basis as Inputs
+  const it=readTradeInputs(); o.robMode=it.robMode; o.robReserve=it.robReserve; o.robFixed=it.robFixed; o.robBallast=it.robBallast;   // same bunkers-on-board basis as Inputs
   return o;
 }
 // Freight on route B that gives the same vessel TCE as route A (bisection; mode may switch)
@@ -3577,6 +3605,86 @@ function renderRouteCompare(){
 // ═══════════════════════════════════════════════════════════
 // REGISTRY
 // ═══════════════════════════════════════════════════════════
+// ── Registry → Vessel Inputs ─────────────────────────────────
+// New entries store every field on the Inputs page (form), the FFA curve, route and age-adjustment state,
+// captured when the evaluation was run. Older entries are rebuilt from their vessel / trade snapshot.
+function captureInputsForm(){
+  const o={};
+  document.querySelectorAll('#tab-inputs input[id], #tab-inputs select[id]').forEach(el=>{
+    if(el.type==='file'||el.type==='button') return;
+    o[el.id]=el.type==='checkbox'?el.checked:el.value;
+  });
+  return o;
+}
+function isoDay(d){ const x=new Date(d); return isNaN(x)?'':`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; }
+function setField(id,val){
+  const el=g(id); if(!el||val===undefined||val===null) return false;
+  if(el.type==='checkbox') el.checked=!!val; else el.value=val;
+  return true;
+}
+const REG_V_MAP={name:'v-name',built:'v-built',dwt:'v-dwt',draft:'v-draft',tpc:'v-tpc',constants:'v-constants',
+  yard:'v-yard',flag:'v-flag',loa:'v-loa',beam:'v-beam',grain:'v-grain',loadDA:'v-load-da',disDA:'v-dis-da',
+  spd_w_b:'spd-w-b',spd_w_l:'spd-w-l',spd_e_b:'spd-e-b',spd_e_l:'spd-e-l',con_w_b:'con-w-b',con_w_l:'con-w-l',
+  con_e_b:'con-e-b',con_e_l:'con-e-l',con_pw:'con-pw',con_pi:'con-pi',lgo_w_b:'lgo-w-b',lgo_w_l:'lgo-w-l',
+  lgo_e_b:'lgo-e-b',lgo_e_l:'lgo-e-l',lgo_pw:'lgo-pw',lgo_pi:'lgo-pi'};
+const REG_T_MAP={dist:'t-dist',loadRate:'t-load-rate',disRate:'t-dis-rate',loadDraft:'t-load-draft',comm:'t-comm',
+  weather:'t-weather',misc:'t-misc',turnLoad:'t-turn-load',turnDis:'t-turn-dis',waitLoad:'t-wait-load',waitDis:'t-wait-dis',
+  robMode:'t-rob-mode',robReserve:'t-rob-reserve',robFixed:'t-rob-fixed',robBallast:'t-rob-ballast'};
+function loadRegToInputs(i){
+  const e=registry[i]; if(!e) return;
+  if(!confirm(`Load "${e.name}" into Vessel Inputs? This replaces what is on the Inputs page now.`)) return;
+  const inp=e.inputs||{}, gaps=[];
+  setRoute(e.route||inp.route||'C5');                       // route defaults first, then overwrite with the saved values
+  if(inp.form){
+    Object.entries(inp.form).forEach(([id,val])=>setField(id,val));
+  } else {
+    // Older entry: rebuild from the vessel / trade snapshot
+    const v=inp.vessel||{name:e.name,dwt:e.dwt,built:e.built,yard:e.yard,flag:e.flag};
+    Object.entries(REG_V_MAP).forEach(([k,id])=>setField(id,v[k]));
+    setField('v-scrubber',(v.scrubber??e.scrubber)?'yes':'no');
+    Object.entries(REG_T_MAP).forEach(([k,id])=>setField(id,inp.trade?.[k]));
+    if(!inp.trade&&e.loadDraft) setField('t-load-draft',e.loadDraft);
+    if(e.loadPort) setField('t-load-port',e.loadPort);
+    if(inp.vlsfo) setField('b-vlsfo',inp.vlsfo);
+    if(inp.hsfo) setField('b-hsfo',inp.hsfo);
+    if(inp.perf){ setField('perf-on',inp.perf.on); setField('perf-kn',inp.perf.kn); setField('perf-pct',inp.perf.pct); }
+    const del=isoDay(e.deliveryISO||e.delivery), rdel=isoDay(e.redeliveryISO||e.redelivery);
+    if(del) setField('c-delivery',del); else gaps.push('delivery date');
+    if(!e.deliveryISO&&del) gaps.push('delivery/redelivery dates (saved as text — check day and month aren\'t swapped)');
+    if(rdel) setField('c-redelivery',rdel); else if(e.durMo) setField('c-dur-months',Math.round(e.durMo));
+    if(!inp.vessel) gaps.push('speeds and consumptions');
+    if(!inp.trade) gaps.push('route and trade settings');
+    gaps.push('FFA curve','pricing grid (freight/bunker mid and steps)');
+    if(inp.ageAdj&&inp.ageAdj!==1) setField('age-adj-override',((inp.ageAdj-1)*100).toFixed(1));
+    // Entries saved before v5 were valued with the classic (average of ratios) coefficient
+    const ver=parseInt(String(e.model||'v1').replace(/\D/g,''))||1;
+    setField('coef-method',e.coefMethod||(ver<5?'classic':'weighted'));
+  }
+  // Charter period / FFA curve
+  if(Array.isArray(inp.ffa)&&inp.ffa.length){
+    ffaMonths=inp.ffa.map(m=>({date:new Date(m.d+'T00:00:00'),ffa:+m.ffa}));
+    renderFfaGrid();
+  } else {
+    initFfaGrid();
+  }
+  if(inp.ageAdjOn!=null) setAgeAdj(!!inp.ageAdjOn); else if(inp.ageAdj&&inp.ageAdj!==1) setAgeAdj(true); else calcAgeAdj();
+  // Refresh everything that reacts to the fields
+  toggleScrubber(); robModeChanged(); calcSpread(true); updateBucketInfoBar(); perfChanged(); updateWa(); updateLiftPreview();
+  try{ localStorage.setItem('bhpCoefMethod',g('coef-method').value); }catch(err){}
+  // Note on the Inputs page so it's clear where the numbers came from
+  const saved=new Date(e.date), note=g('reg-loaded-note');
+  if(note){
+    note.style.display='flex';
+    note.innerHTML=`<span>Loaded <strong>${ccEsc(e.name)}</strong> from the registry · saved ${isNaN(saved)?'':saved.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})} · model ${ccEsc(e.model||'v1')} ·
+      saved result ${fmtPct(e.c180)} vs BCI 180 / ${fmtPct(e.c182)} vs BCI 182 ·
+      coefficient method: ${g('coef-method').value==='classic'?'classic (average of cell ratios)':'TCE-weighted'}.
+      ${(e.model||'v1')!==MODEL_VERSION?` Re-running uses model ${MODEL_VERSION}, so the result can differ.`:''}
+      ${gaps.length?`<br><span style="color:var(--amber)">This entry didn't save: ${gaps.join(', ')} — check these before running.</span>`:''}</span>
+      <button class="btn btn-ghost" style="padding:2px 8px;font-size:10px" onclick="this.parentElement.style.display='none'">✕</button>`;
+  }
+  switchTab('inputs');
+  toast(`${e.name} loaded — click Run Evaluation to re-run`);
+}
 function saveToRegistry(){
   if(!lastResult){toast('No evaluation to save','err');return;}
   const r=lastResult;
@@ -3585,9 +3693,9 @@ function saveToRegistry(){
     c180:r.c180,c182:r.c182,sAdj180:r.sAdj180,sAdj182:r.sAdj182,
     fv180:Math.round(r.fv180),fv182:Math.round(r.fv182),
     waFfa:Math.round(r.waFfa),durMo:r.durMo,
-    delivery:r.del.toLocaleDateString(),redelivery:r.rdel.toLocaleDateString(),
+    delivery:r.del.toLocaleDateString(),redelivery:r.rdel.toLocaleDateString(),deliveryISO:isoDay(r.del),redeliveryISO:isoDay(r.rdel),coefMethod:r.formSnap?.form?.['coef-method']||'weighted',
     refTce:Math.round(r.ref.tce),mode:r.ref.mode,dlyPrem:Math.round(r.dlyPrem),spread:Math.round(r.spread),
-    model:MODEL_VERSION, route:activeRoute, loadPort:g('t-load-port')?.value||'', loadDraft:r.t.loadDraft, inputs:{vessel:{...(r.vRaw||r.v)}, perf:r.perf, trade:{...r.t}, vlsfo:r.vlsfo, hsfo:r.hsfo, ageAdj:r.ageAdj}});
+    model:MODEL_VERSION, route:activeRoute, loadPort:g('t-load-port')?.value||'', loadDraft:r.t.loadDraft, inputs:{vessel:{...(r.vRaw||r.v)}, perf:r.perf, trade:{...r.t}, vlsfo:r.vlsfo, hsfo:r.hsfo, ageAdj:r.ageAdj, ...(r.formSnap||{})}});
   localStorage.setItem('bhpReg3',JSON.stringify(registry));
   renderRegistry(); toast(`${r.v.name} saved`);
 }
@@ -3724,7 +3832,8 @@ function renderRegistry(resetSel=true){
       <td style="padding:8px 12px;border-bottom:1px solid var(--border);text-align:center;color:var(--text3)">${v.durMo}mo</td>
       <td style="padding:8px 12px;border-bottom:1px solid var(--border);text-align:right"><span class="tag ${v.mode==='eco'?'tag-eco':'tag-war'}">${v.mode}</span></td>
       <td style="padding:8px 12px;border-bottom:1px solid var(--border);text-align:right;color:var(--text3);font-size:11px;white-space:nowrap">${savedStr}</td>
-      <td style="padding:8px 12px;border-bottom:1px solid var(--border);text-align:right">
+      <td style="padding:8px 12px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap">
+        <button class="btn btn-secondary" onclick="loadRegToInputs(${i})" style="padding:2px 8px;font-size:10px;margin-right:4px" title="Put this entry's inputs back on the Vessel Inputs page">↺ Load</button>
         <button class="btn btn-danger" onclick="deleteReg(${i})" style="padding:2px 8px;font-size:10px">✕</button>
       </td>
     </tr>`;
@@ -4072,6 +4181,7 @@ function exportPDF(){
 renderRegistry();
 calcAgeAdj();
 calcAgeFromBuilt();  // auto-populate age from default year built
+try{ const cm=localStorage.getItem('bhpCoefMethod'); if(cm&&g('coef-method')) g('coef-method').value=cm; }catch(e){}
 try{ const ps=JSON.parse(localStorage.getItem('bhpPerf')||'null');
   if(ps){ g('perf-on').checked=!!ps.on; g('perf-kn').value=ps.kn; g('perf-pct').value=ps.pct; } }catch(e){}
 initBucketDisplay();
@@ -4116,7 +4226,7 @@ function ccTrade(){
   return {dist:C.dist, loadRate:C.loadRate, disRate:C.disRate, turnLoad:C.turnLoad, turnDis:C.turnDis,
     comm:C.comm, weather:C.weather, misc:C.misc, loadDraft:+cc.market.draft||C.loadDraft,
     waitLoad:onC5?it.waitLoad:(C.waitLoad||0), waitDis:onC5?it.waitDis:(C.waitDis||0),
-    robMode:it.robMode, robReserve:it.robReserve, robFixed:it.robFixed};
+    robMode:it.robMode, robReserve:it.robReserve, robFixed:it.robFixed, robBallast:it.robBallast};
 }
 const CC_SPEC_FIELDS=[['dwt','DWT'],['draft','SSW draft'],['tpc','TPC'],['constants','Constants'],
   ['spd_w_b','Full bal kn'],['con_w_b','Full bal mt'],['spd_w_l','Full ldn kn'],['con_w_l','Full ldn mt'],
