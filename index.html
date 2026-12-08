@@ -651,6 +651,11 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
   .nav-item { justify-content: center; padding: 10px; }
   .shell { height: calc(100vh - 52px); }
 }
+/* ── CP performance allowance ── */
+.perf-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; padding:8px 10px; background:var(--surface2); border-radius:var(--radius-sm); font-size:11.5px; color:var(--text2); }
+.perf-row input[type=number] { width:58px; padding:3px 6px; font-size:11.5px; }
+.perf-row input[type=checkbox] { accent-color:var(--accent); }
+.perf-badge { display:inline-block; font-size:10px; font-weight:600; color:var(--amber); background:var(--amber-bg,rgba(200,130,0,.12)); border-radius:100px; padding:1px 8px; margin-left:6px; }
 /* ── C5 $/t compare ── */
 .cc-slots { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:12px; }
 .cc-slot input[type=number], .cc-slot input[type=text], .cc-slot select { padding:5px 8px; font-size:12px; }
@@ -857,6 +862,11 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
                 </tbody>
               </table>
               </div>
+              <div class="perf-row" title="CP speeds and consumptions are usually 'about'. With this on, the evaluation uses speed minus the knots allowance and sea consumption plus the % allowance.">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perf-on" onchange="perfChanged()"> <span>Apply CP performance allowance</span></label>
+                <span>speed −</span><input id="perf-kn" type="number" step="0.1" value="0.5" oninput="perfChanged()"><span>kn</span>
+                <span>sea cons +</span><input id="perf-pct" type="number" step="0.5" value="5" oninput="perfChanged()"><span>%</span>
+              </div>
             </div>
           </div>
 
@@ -988,7 +998,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
               <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:8px">
                 <div class="field"><label class="lbl" style="font-size:8px">Freight Mid ($/t)</label><input id="p-freight-mid" type="number" step="0.25" value="10.5" style="font-size:11px;padding:4px 6px" oninput="updateBucketInfoBar()"></div>
                 <div class="field"><label class="lbl" style="font-size:8px">Freight Step</label><input id="p-freight-step" type="number" step="0.25" value="1.00" style="font-size:11px;padding:4px 6px" oninput="updateBucketInfoBar()"></div>
-                <div class="field"><label class="lbl" style="font-size:8px">Bunker Mid ($/mt)</label><input id="p-bunker-mid" type="number" value="520" style="font-size:11px;padding:4px 6px" oninput="updateBucketInfoBar()"></div>
+                <div class="field"><label class="lbl" style="font-size:8px">Bunker Mid ($/mt) · = VLSFO</label><input id="p-bunker-mid" type="number" value="550" style="font-size:11px;padding:4px 6px" oninput="syncBunker('mid')" title="Linked to VLSFO $/mt"></div>
                 <div class="field"><label class="lbl" style="font-size:8px">Bunker Step</label><input id="p-bunker-step" type="number" value="40" style="font-size:11px;padding:4px 6px" oninput="updateBucketInfoBar()"></div>
               </div>
               <div class="status-bar mb8" id="ffa-status">Manual entry — enter FFA rates or connect Baltic API</div>
@@ -1131,12 +1141,12 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
         <div id="cc-slots" class="cc-slots mb16"></div>
         <div class="card mb16">
           <div class="card-header"><span class="card-title"><span class="dot"></span>Market point</span>
-            <div class="cc-seg" id="cc-basis"></div></div>
+            <div style="display:flex;gap:8px"><div class="cc-seg" id="cc-perf" title="Allowance values come from the Vessel Inputs page; benchmark ships are never adjusted"></div><div class="cc-seg" id="cc-basis"></div></div></div>
           <div class="card-body">
             <div class="cc-market">
               <div class="cc-sl"><label class="lbl">5TC BCI 182 ($/day)</label><div><input type="range" id="cc-tc-r" min="8000" max="50000" step="250" oninput="ccSet('tc',this.value)"><input type="number" id="cc-tc" step="250" oninput="ccSet('tc',this.value)"></div></div>
               <div class="cc-sl"><label class="lbl">VLSFO ($/mt)</label><div><input type="range" id="cc-bk-r" min="250" max="1000" step="5" oninput="ccSet('bk',this.value)"><input type="number" id="cc-bk" step="5" oninput="ccSet('bk',this.value)"></div></div>
-              <div class="field"><label class="lbl">HSFO ($/mt) · <span id="cc-spread" style="font-weight:400;text-transform:none;letter-spacing:0"></span></label><input type="number" id="cc-hsfo" step="5" oninput="ccSet('hsfo',this.value)"></div>
+              <div class="field"><label class="lbl" style="white-space:nowrap">HSFO · <span id="cc-spread" style="font-weight:400;text-transform:none;letter-spacing:0"></span></label><input type="number" id="cc-hsfo" step="5" oninput="ccSet('hsfo',this.value)"></div>
               <div class="field"><label class="lbl">5TC 180 − 182 ($/day)</label><input type="number" id="cc-diff" step="50" oninput="ccSet('diff',this.value)"></div>
               <div class="field"><label class="lbl">LSGO ($/mt)</label><input type="number" id="cc-lgo" step="5" oninput="ccSet('lgo',this.value)"></div>
               <div class="field"><label class="lbl">Load draft (m)</label><input type="number" id="cc-draft" step="0.05" oninput="ccSet('draft',this.value)"></div>
@@ -1396,7 +1406,8 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
 // Bump whenever benchmark specs or the TCE engine change, so saved runs can be traced to the model that produced them.
 // v2 (Nov 2026): BCI 182 eco laden 29 → 36 mt/d; lift now draft-limited at the load draft.
 // v3 (Dec 2026): BCI 182 warranted laden 44 → 52 mt/d (14 kn), per Baltic Circular 21/24.
-const MODEL_VERSION = 'v3';
+// v4 (Dec 2026): optional CP performance allowance; Bunker Mid linked to VLSFO; sensitivity base includes age haircut.
+const MODEL_VERSION = 'v4';
 let registry = JSON.parse(localStorage.getItem('bhpReg3') || '[]');
 let lastResult = null;
 let ffaMonths = [];
@@ -1545,7 +1556,7 @@ function updateBucketInfoBar(){
   const bS  =+g('p-bunker-step')?.value||40;
   const bucket=g('p-duration')?.value||'0-18';
   const bp=getBucketParams(bucket);
-  const isDirty = bp && (fMid!==bp.freightMid||fS!==bp.freightStep||bMid!==bp.bunkerMid||bS!==bp.bunkerStep);
+  const isDirty = bp && (fMid!==bp.freightMid||fS!==bp.freightStep||bMid!==(+g('b-vlsfo')?.value||bp.bunkerMid)||bS!==bp.bunkerStep);
   const bar=g('bucket-info');
   if(!bar) return;
   bar.innerHTML=
@@ -1570,7 +1581,7 @@ function updateDurationBucket(){
   if(!p) return;
   g('p-freight-mid').value  = p.freightMid;
   g('p-freight-step').value = p.freightStep;
-  g('p-bunker-mid').value   = p.bunkerMid;
+  g('p-bunker-mid').value   = +g('b-vlsfo')?.value||p.bunkerMid;   // mid follows VLSFO
   g('p-bunker-step').value  = p.bunkerStep;
   updateBucketInfoBar();
 }
@@ -1603,7 +1614,15 @@ function autoBucket(months){
 // ═══════════════════════════════════════════════════════════
 // HELPERS
 // ═══════════════════════════════════════════════════════════
-function calcSpread(){
+// Bunker Mid (matrix centre) follows the VLSFO price, and vice versa, so there is one bunker number to set.
+function syncBunker(from){
+  const vl=g('b-vlsfo'), mid=g('p-bunker-mid'); if(!vl||!mid) return;
+  if(from==='mid'){ if(+mid.value>0&&+vl.value!==+mid.value){ vl.value=mid.value; calcSpread(true); } }
+  else if(+vl.value>0&&+mid.value!==+vl.value){ mid.value=vl.value; }
+  updateBucketInfoBar();
+}
+function calcSpread(fromMid){
+  if(!fromMid) syncBunker('vlsfo');
   const v=+g('b-vlsfo').value, h=+g('b-hsfo').value;
   const spread=(v-h).toFixed(0);
   g('b-spread').value=spread;
@@ -1675,6 +1694,22 @@ initFfaGrid();
 // ═══════════════════════════════════════════════════════════
 // Lift = summer DWT less the deadweight given up by loading below the SSW draft, less constants.
 // e.g. 182k / 18.2m SSW / TPC 123 loading to 18.0m → 182,000 − 0.2×12,300 − 800 = 178,740 mt
+// CP 'about' allowance: knock the knots allowance off sea speeds and add the % to sea consumption.
+function perfSettings(){ return {on:!!g('perf-on')?.checked, kn:+g('perf-kn')?.value||0, pct:+g('perf-pct')?.value||0}; }
+function applyPerf(v,ps){
+  if(!ps||!ps.on) return v;
+  const o={...v}, f=1+ps.pct/100;
+  ['spd_w_b','spd_w_l','spd_e_b','spd_e_l'].forEach(k=>{ if(o[k]) o[k]=Math.max(1,o[k]-ps.kn); });
+  ['con_w_b','con_w_l','con_e_b','con_e_l'].forEach(k=>{ if(o[k]) o[k]=o[k]*f; });
+  return o;
+}
+function perfChanged(){
+  try{ localStorage.setItem('bhpPerf',JSON.stringify(perfSettings())); }catch(e){}
+  const sb=g('stale-banner');
+  if(sb&&lastResult){ const p=lastResult.perf||{}, n=perfSettings();
+    if(p.on!==n.on||(n.on&&(p.kn!==n.kn||p.pct!==n.pct))) sb.style.display='block'; }
+  if(typeof cc!=='undefined'&&cc&&g('tab-c5cost')?.classList.contains('active')) renderC5Cost(true);
+}
 function lift(v,t){
   const draftLoss=Math.max(0,(v.draft||t.loadDraft)-t.loadDraft)*v.tpc*100;
   return v.dwt-draftLoss-v.constants;
@@ -1852,7 +1887,7 @@ function _runEvaluation(){
   const vCheck = validateInputs();
   showValidationErrors(vCheck.errors, vCheck.warns);
   if(!vCheck.ok){ return; }
-  const v={
+  const vIn={
     name:g('v-name').value, built:+g('v-built').value,
     dwt:+g('v-dwt').value, draft:+g('v-draft').value,
     tpc:+g('v-tpc').value, constants:+g('v-constants').value,
@@ -1868,6 +1903,9 @@ function _runEvaluation(){
     lgo_w_b:+g('lgo-w-b').value, lgo_w_l:+g('lgo-w-l').value,
     lgo_e_b:+g('lgo-e-b').value, lgo_e_l:+g('lgo-e-l').value, lgo_pw:+g('lgo-pw').value,
   };
+  // vRaw = specs as entered (saved to the registry); v = specs the engine uses (after any CP allowance)
+  const vRaw={...vIn}, perf=perfSettings();
+  const v=applyPerf(vRaw,perf);
   const t={
     dist:+g('t-dist').value, loadRate:+g('t-load-rate').value,
     disRate:+g('t-dis-rate').value, loadDraft:+g('t-load-draft').value,
@@ -1918,14 +1956,14 @@ function _runEvaluation(){
     dlyPrem=dailyScrubPrem(v,t,spread,ref.mode);
   }
 
-  lastResult={v,t,vM,b180M,b182M,c180,c182,c180Raw,c182Raw,ageAdj,
+  lastResult={v,vRaw,perf,t,vM,b180M,b182M,c180,c182,c180Raw,c182Raw,ageAdj,
     fv180,fv182,sAdj180,sAdj182,dlyPrem,spread,vlsfo,hsfo,ref,ref180,ref182,
     waFfa,dur,durMo,del,rdel,fMid,bMid,fStep,bStep,lgo,routeLabel,
     date:new Date().toISOString()};
 
   renderResults(lastResult);
   renderScrubber(lastResult);
-  g('res-sub').textContent=`${v.name} · ${v.dwt.toLocaleString()} DWT · ${routeLabel} · evaluated ${new Date().toLocaleDateString()}`;
+  g('res-sub').innerHTML=`${ccEsc(v.name)} · ${v.dwt.toLocaleString()} DWT · ${routeLabel} · evaluated ${new Date().toLocaleDateString()}${perf.on?`<span class="perf-badge">CP allowance −${perf.kn} kn / +${perf.pct}% applied</span>`:''}`;
 
   // Update persistent eval strip
   const strip=g('eval-strip');
@@ -2045,9 +2083,15 @@ function renderTceMatrix(r, bench){
 // SENSITIVITY TORNADO CHART
 // For each key input, vary ±5% and measure coefficient impact
 // ═══════════════════════════════════════════════════════════
+let tornadoBench='180';
+function setTornadoBench(b){ tornadoBench=b; if(lastResult) renderTornado(lastResult); }
 function renderTornado(r){
   const el = g('tornado-inner');
   if(!el||!r) return;
+  const BENCH = tornadoBench==='182' ? BCI182 : BCI180, benchLbl = tornadoBench==='182' ? 'BCI 182' : 'BCI 180';
+  const ageHaircut = (r.ageAdj||1) - 1;
+  const tb = g('tornado-bench');
+  if(tb) tb.innerHTML = ['180','182'].map(b=>`<button class="${tornadoBench===b?'on':''}" onclick="setTornadoBench('${b}')">BCI ${b}</button>`).join('');
 
   const DELTA = 0.05; // ±5%
 
@@ -2058,12 +2102,12 @@ function renderTornado(r){
     const ldDA = vv.loadDA, dsDA = vv.disDA;
     try {
       const vm  = buildMatrix(vv,tt,r.fMid,r.bMid,r.fStep,r.bStep,ldDA,dsDA,r.lgo);
-      const b1m = buildMatrix({...BCI180,loadDA:ldDA,disDA:dsDA},tt,r.fMid,r.bMid,r.fStep,r.bStep,ldDA,dsDA,900);
-      return modelCoeff(vm, b1m);
-    } catch(e){ return r.c180; }
+      const b1m = buildMatrix({...BENCH,loadDA:ldDA,disDA:dsDA},tt,r.fMid,r.bMid,r.fStep,r.bStep,ldDA,dsDA,900);
+      return modelCoeff(vm, b1m) + ageHaircut;   // same age haircut as the headline coefficient
+    } catch(e){ return tornadoBench==='182' ? r.c182 : r.c180; }
   }
 
-  const baseC = r.c180;
+  const baseC = coeffWith({},{});
 
   // Define inputs to test — label, vessel/trade patch for +5% and -5%
   const inputs = [
@@ -2104,7 +2148,7 @@ function renderTornado(r){
 
   let html = `
   <div style="font-size:11px;color:var(--text3);margin-bottom:14px;line-height:1.6">
-    Each bar shows how the <strong style="color:var(--text2)">BCI 180 coefficient</strong> changes when an input is increased (+5%, orange) 
+    Each bar shows how the <strong style="color:var(--text2)">${benchLbl} coefficient</strong> changes when an input is increased (+5%, orange) 
     or decreased (−5%, blue) while all other inputs are held constant. 
     Longer bar = more leverage. Base coefficient: <strong style="color:var(--accent)">${fmtPct(baseC)}</strong>.
   </div>
@@ -2450,7 +2494,7 @@ function renderResults(r){
       <div class="card" style="margin-top:12px">
         <div class="card-header">
           <span class="card-title"><span class="dot"></span>Sensitivity Analysis — Coefficient Impact of ±5% Input Changes</span>
-          <span style="font-size:10px;color:var(--text3);font-family:var(--mono)">vs BCI 180 · each input changed independently</span>
+          <span style="display:flex;align-items:center;gap:8px"><span style="font-size:10px;color:var(--text3);font-family:var(--mono)">each input changed independently</span><span class="cc-seg" id="tornado-bench"></span></span>
         </div>
         <div class="card-body" style="padding:12px 16px" id="tornado-inner"></div>
       </div>
@@ -3464,7 +3508,7 @@ function saveToRegistry(){
     waFfa:Math.round(r.waFfa),durMo:r.durMo,
     delivery:r.del.toLocaleDateString(),redelivery:r.rdel.toLocaleDateString(),
     refTce:Math.round(r.ref.tce),mode:r.ref.mode,dlyPrem:Math.round(r.dlyPrem),spread:Math.round(r.spread),
-    model:MODEL_VERSION, route:activeRoute, loadPort:g('t-load-port')?.value||'', loadDraft:r.t.loadDraft, inputs:{vessel:{...r.v}, trade:{...r.t}, vlsfo:r.vlsfo, hsfo:r.hsfo, ageAdj:r.ageAdj}});
+    model:MODEL_VERSION, route:activeRoute, loadPort:g('t-load-port')?.value||'', loadDraft:r.t.loadDraft, inputs:{vessel:{...(r.vRaw||r.v)}, perf:r.perf, trade:{...r.t}, vlsfo:r.vlsfo, hsfo:r.hsfo, ageAdj:r.ageAdj}});
   localStorage.setItem('bhpReg3',JSON.stringify(registry));
   renderRegistry(); toast(`${r.v.name} saved`);
 }
@@ -3942,6 +3986,8 @@ function exportPDF(){
 renderRegistry();
 calcAgeAdj();
 calcAgeFromBuilt();  // auto-populate age from default year built
+try{ const ps=JSON.parse(localStorage.getItem('bhpPerf')||'null');
+  if(ps){ g('perf-on').checked=!!ps.on; g('perf-kn').value=ps.kn; g('perf-pct').value=ps.pct; } }catch(e){}
 initBucketDisplay();
 initFfaGrid();
 // ═══════════════════════════════════════════════════════════
@@ -3962,7 +4008,7 @@ function ccDefaults(){
   return {
     market:{tc:Math.round((calcWa()||26000)/250)*250, bk, hsfo:+g('b-hsfo')?.value||Math.max(0,bk-100), diff:0,
       lgo:+g('b-lsgo')?.value||900, draft:activeRoute==='C5'?(+g('t-load-draft')?.value||C.loadDraft):C.loadDraft,
-      tStep:2000, bStep:50, basis:'c5eq', gridMode:'delta', gridSel:null},
+      tStep:2000, bStep:50, basis:'c5eq', gridMode:'delta', gridSel:null, perf:'off'},
     slots:[ ccNewSlot(1,{src:'eval', pct}), ccNewSlot(2,{name:'BCI 182 (index ship)', base:true}) ],
     nextId:3, scenId:null, scenName:'' };
 }
@@ -4176,7 +4222,7 @@ function ccSeg(el,opts,cur,key){
   g(el).innerHTML=opts.map(([v,l])=>`<button class="${cur===v?'on':''}" onclick="ccSet('${key}','${v}')">${l}</button>`).join('');
 }
 function ccSigned(x,d=2,u='/t'){ return (x>0?'+':x<0?'−':'')+'$'+Math.abs(x).toFixed(d)+u; }
-function ccSpreadNote(){ const m=cc.market; const el=g('cc-spread'); if(el) el.textContent='Spread $'+fmt(m.bk-m.hsfo); }
+function ccSpreadNote(){ const m=cc.market; const el=g('cc-spread'); if(el) el.textContent='$'+fmt(m.bk-m.hsfo)+' spread'; }
 function renderC5Cost(numbersOnly){
   if(!cc) ccLoad();
   const m=cc.market, t=ccTrade(), gross=m.basis!=='net';
@@ -4189,8 +4235,13 @@ function renderC5Cost(numbersOnly){
     ccSpreadNote();
   }
   ccSeg('cc-basis',[['c5eq','C5-equivalent'],['net','Net cost']],m.basis,'basis');
+  const ps=perfSettings();
+  ccSeg('cc-perf',[['off','No allowance'],['on',`CP allowance −${ps.kn} kn / +${ps.pct}%`]],m.perf,'perf');
   ccSeg('cc-grid-mode',[['delta','vs baseline'],['abs','$/t']],m.gridMode,'gridMode');
-  const rows=cc.slots.map((s,i)=>{ const {v,name,scrub}=ccSpec(s); const hire=ccHire(s,m,scrub);
+  const perfOn=m.perf==='on';
+  const rows=cc.slots.map((s,i)=>{ const sp=ccSpec(s), name=sp.name, scrub=sp.scrub, hire=ccHire(s,m,scrub);
+    // Benchmarks are index definitions, so the CP allowance only applies to real ships.
+    const v=(perfOn&&!s.src.startsWith('bci'))?applyPerf(sp.v,{on:true,kn:ps.kn,pct:ps.pct}):sp.v;
     return {s,v,name,scrub,hire,c:CC_COLORS[i%CC_COLORS.length],r:ccCost(v,t,hire,ccFuelPx(scrub,m.bk,m),m.lgo,gross)}; });
   const base=rows.find(x=>x.s.base)||rows[0];
   rows.forEach(x=>{
@@ -4291,6 +4342,7 @@ function ccCopy(what){
     ccCopyText(s); return; }
   const b=cc._base, anyScrub=cc._rows.some(x=>x.scrub);
   let s=`C5 implied $/t — 5TC 182 $${fmt(m.tc)}/day, VLSFO $${fmt(m.bk)}/mt${anyScrub?`, HSFO $${fmt(m.hsfo)}/mt`:''} (${gross?'C5-equivalent incl. commission':'net cost'})\n`;
+  if(m.perf==='on'){ const ps=perfSettings(); s+=`(CP allowance −${ps.kn} kn / +${ps.pct}% sea consumption applied to non-benchmark ships)\n`; }
   cc._rows.forEach(x=>{ s+=`• ${x.name}${x.scrub?' (scrubber)':''}: $${x.r.f.toFixed(2)}/t at $${fmt(x.hire)}/day (${x.s.hireType==='pct'?x.s.pct.toFixed(1)+'% of 5TC '+x.s.idx:'fixed'}${x.scrub&&x.s.scrubPrem?' + $'+fmt(x.s.scrubPrem)+' scrubber premium':''}, ${x.r.mode==='eco'?'eco':'full speed'})`;
     if(x.s!==b.s) s+=` — ${ccSigned(x.dT)} vs ${b.name} (≈ ${ccSigned(x.perYr/1e6,2,'m')}/yr); break-even ${x.be.txt}`;
     s+='\n'; });
