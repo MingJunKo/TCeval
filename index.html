@@ -685,7 +685,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
 .cc-specgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:4px 6px; margin-top:6px; }
 .cc-specgrid label { font-size:9.5px; color:var(--text3); display:block; }
 .cc-slot .cc-specgrid input { width:100%; font-size:11.5px; padding:4px 5px; }
-.cc-market { display:grid; grid-template-columns:1.4fr 1.4fr 1fr 1fr 1fr 1fr 1.2fr; gap:12px; align-items:end; }
+.cc-market { display:grid; grid-template-columns:1.4fr 1.4fr 1fr 1fr 1fr 1fr 1.6fr; gap:12px; align-items:end; }
 .cc-sl > div { display:flex; gap:8px; align-items:center; }
 .cc-sl input[type=range] { flex:1; accent-color:var(--accent); }
 .cc-sl input[type=number] { width:86px; }
@@ -696,7 +696,8 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
 .cc-kpis .kpi { border-left-color:var(--cc-c); }
 .cc-two { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:14px; }
 .cc-grid td, .cc-grid th { font-family:var(--mono); font-size:11.5px; text-align:center; padding:6px 4px; }
-.cc-grid th { color:var(--text3); font-weight:500; }
+.cc-grid th { color:var(--text3); font-weight:500; vertical-align:bottom; }
+.cc-grid .cc-sub { font-size:9.5px; color:var(--text3); opacity:.8; font-weight:400; margin-top:1px; }
 .cc-grid td { border-radius:4px; color:var(--text); }
 .cc-grid td.cur { outline:1.5px solid var(--text); outline-offset:-1px; font-weight:600; }
 .cc-bar { display:flex; height:8px; border-radius:4px; overflow:hidden; min-width:120px; background:var(--surface3); }
@@ -1150,7 +1151,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
               <div class="field"><label class="lbl">5TC 180 − 182 ($/day)</label><input type="number" id="cc-diff" step="50" oninput="ccSet('diff',this.value)"></div>
               <div class="field"><label class="lbl">LSGO ($/mt)</label><input type="number" id="cc-lgo" step="5" oninput="ccSet('lgo',this.value)"></div>
               <div class="field"><label class="lbl">Load draft (m)</label><input type="number" id="cc-draft" step="0.05" oninput="ccSet('draft',this.value)"></div>
-              <div class="field"><label class="lbl">Grid step 5TC / bunker</label><div style="display:flex;gap:6px"><input type="number" id="cc-tstep" step="250" oninput="ccSet('tStep',this.value)"><input type="number" id="cc-bstep" step="5" oninput="ccSet('bStep',this.value)"></div></div>
+              <div class="field"><label class="lbl" style="white-space:nowrap">Grid step 5TC / bunker / spread</label><div style="display:flex;gap:6px"><input type="number" id="cc-tstep" step="250" oninput="ccSet('tStep',this.value)" title="5TC step"><input type="number" id="cc-bstep" step="5" oninput="ccSet('bStep',this.value)" title="VLSFO step"><input type="number" id="cc-sstep" step="5" oninput="ccSet('sStep',this.value)" title="VLSFO–HSFO spread step"></div></div>
             </div>
           </div>
         </div>
@@ -1162,7 +1163,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
         <div class="cc-two mb16">
           <div class="card">
             <div class="card-header"><span class="card-title"><span class="dot"></span><span id="cc-grid-title">$/t grid</span></span>
-              <div style="display:flex;gap:6px;align-items:center"><select id="cc-grid-sel" onchange="ccSet('gridSel',this.value)" style="font-size:11px;padding:3px 6px"></select><div class="cc-seg" id="cc-grid-mode"></div></div></div>
+              <div style="display:flex;gap:6px;align-items:center"><select id="cc-grid-sel" onchange="ccSet('gridSel',this.value)" style="font-size:11px;padding:3px 6px"></select><div class="cc-seg" id="cc-grid-axis" title="VLSFO: step the VLSFO price, spread held constant. Spread: hold VLSFO, step the VLSFO–HSFO spread (only scrubber ships move)."></div><div class="cc-seg" id="cc-grid-mode"></div></div></div>
             <div class="card-body"><div class="overflow" id="cc-grid"></div><div class="lbl mt8" id="cc-grid-note"></div></div>
           </div>
           <div class="card">
@@ -1233,7 +1234,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
             </div>
             <div>
               <div class="divider">Model Coefficient</div>
-              <p class="text-sm">For each (freight, bunker) cell in the 5×5 matrix:<br>Coefficient = Vessel TCE ÷ BCI TCE<br><br>Model coefficient = simple average across all 25 cells in the evaluation range for the selected duration bucket.<br><br>Constrained: 0 &lt; coefficient &lt; 2. Negative TCE returns excluded.</p>
+              <p class="text-sm">For each (freight, bunker) cell in the 5×5 matrix:<br>Coefficient = Vessel TCE ÷ BCI TCE<br><br>Model coefficient = total vessel TCE ÷ total BCI TCE across the 25 cells in the evaluation range for the selected duration bucket (a TCE-weighted average of the cell ratios, so cells where the benchmark barely breaks even don't dominate).<br><br>Cells where either TCE is negative are excluded.</p>
             </div>
             <div>
               <div class="divider">Fair Value</div>
@@ -1312,7 +1313,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
             <div class="field"><label class="lbl">IMO Number</label><input id="axs-imo" type="text" placeholder="e.g. 9743202"></div>
             <div class="field" style="display:flex;align-items:flex-end"><button class="btn btn-primary" onclick="fetchVoyageHistory()" style="width:100%">⬇ Fetch History</button></div>
           </div>
-          <div class="status-bar" id="axs-status">AXSMarine API requires commercial subscription. Contact <strong><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="e8899881a889909b85899a81868dc68b8785">[email&#160;protected]</a></strong>. Once connected, 24-month voyage history auto-populates below.</div>
+          <div class="status-bar" id="axs-status">AXSMarine API requires commercial subscription. Contact <strong><a href="mailto:api@axsmarine.com">api@axsmarine.com</a></strong>. Once connected, 24-month voyage history auto-populates below.</div>
         </div>
       </div>
       <div class="card mb16">
@@ -1320,9 +1321,9 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
         <div class="card-body" style="padding:0">
           <div class="overflow">
           <table class="data-table" id="voyage-history-table">
-            <thead><tr><th>Fixture Date</th><th>Delivery</th><th>Redelivery</th><th>TC Rate ($/day)</th><th>5TC BCI at Fixing</th><th>Actual Coeff</th><th>Model Coeff</th><th>+/(−) vs Model</th><th>Charterer</th><th>Notes</th><th></th></tr></thead>
+            <thead><tr><th>Fixture Date</th><th>Vessel</th><th>Delivery</th><th>Redelivery</th><th>TC Rate ($/day)</th><th>Index</th><th>5TC at Fixing</th><th>Actual Coeff</th><th>Model Coeff (%)</th><th>+/(−) vs Model</th><th>Charterer</th><th>Notes</th><th></th></tr></thead>
             <tbody id="voyage-rows">
-              <tr><td colspan="11" style="text-align:center;color:var(--text3);padding:24px;font-family:var(--mono);font-size:12px">No voyage history yet — add manually or fetch from AXSMarine</td></tr>
+              <tr><td colspan="13" style="text-align:center;color:var(--text3);padding:24px;font-family:var(--mono);font-size:12px">No voyage history yet — add manually or fetch from AXSMarine</td></tr>
             </tbody>
           </table>
           </div>
@@ -1349,7 +1350,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
             <div class="field"><label class="lbl">IMO Number</label><input id="rs-imo" type="text" placeholder="e.g. 9743202"></div>
             <div class="field" style="display:flex;align-items:flex-end"><button class="btn btn-primary" onclick="fetchRightship()" style="width:100%">⬇ Fetch Safety Data</button></div>
           </div>
-          <div class="status-bar" id="rs-status">Rightship API requires subscription. Contact <strong><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="7b0b171a0f1d1409163b09121c130f0813120b55181416">[email&#160;protected]</a></strong>. Data includes GHG rating, PSC history, TMSA level.</div>
+          <div class="status-bar" id="rs-status">Rightship API requires subscription. Contact <strong><a href="mailto:platform@rightship.com">platform@rightship.com</a></strong>. Data includes GHG rating, PSC history, TMSA level.</div>
         </div>
       </div>
       <div class="g2 mb16" style="gap:16px">
@@ -1407,7 +1408,8 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
 // v2 (Nov 2026): BCI 182 eco laden 29 → 36 mt/d; lift now draft-limited at the load draft.
 // v3 (Dec 2026): BCI 182 warranted laden 44 → 52 mt/d (14 kn), per Baltic Circular 21/24.
 // v4 (Dec 2026): optional CP performance allowance; Bunker Mid linked to VLSFO; sensitivity base includes age haircut.
-const MODEL_VERSION = 'v4';
+// v5 (Dec 2026): coefficient = Σ vessel TCE ÷ Σ benchmark TCE (was simple average of cell ratios).
+const MODEL_VERSION = 'v5';
 let registry = JSON.parse(localStorage.getItem('bhpReg3') || '[]');
 let lastResult = null;
 let ffaMonths = [];
@@ -1752,13 +1754,16 @@ function buildMatrix(v,t,fMid,bMid,fStep,bStep,ldDA,dsDA,lgp){
   return {m,fs,bs};
 }
 
+// Model coefficient = Σ vessel TCE ÷ Σ benchmark TCE over the 5×5 cells where both are positive.
+// This is the TCE-weighted average of the cell ratios: cells where the benchmark barely earns
+// (high bunkers / low freight) no longer dominate, so the coefficient stays stable at extremes.
 function modelCoeff(vM,bM){
-  const {m,fs,bs}=vM; let tot=0,cnt=0;
+  const {m,fs,bs}=vM; let sv=0,sb=0;
   fs.forEach(f=>bs.forEach(b=>{
     const vt=m[f][b].tce, bt=bM.m[f][b].tce;
-    if(vt>0&&bt>0){tot+=vt/bt;cnt++;}
+    if(vt>0&&bt>0){sv+=vt;sb+=bt;}
   }));
-  return cnt>0?tot/cnt:1;
+  return sb>0?sv/sb:1;
 }
 
 function scrubAdjCoeff(v,t,fMid,bMid,hsfo,fStep,bStep,bM,ldDA,dsDA){
@@ -1768,9 +1773,9 @@ function scrubAdjCoeff(v,t,fMid,bMid,hsfo,fStep,bStep,bM,ldDA,dsDA){
   fs.forEach(f=>bs.forEach((b)=>{
     const hb=Math.max(100,b-spread);
     const vt=bestTce(v,t,f,hb,ldDA,dsDA).tce, bt=bM.m[f][b].tce;
-    if(vt>0&&bt>0){tot+=vt/bt;cnt++;}
+    if(vt>0&&bt>0){tot+=vt;cnt+=bt;}
   }));
-  return cnt>0?tot/cnt:1;
+  return cnt>0?tot/cnt:1;   // Σ vessel TCE ÷ Σ benchmark TCE, same basis as modelCoeff
 }
 
 function dailyScrubPrem(v,t,spread,mode){
@@ -1851,9 +1856,14 @@ function validateInputs(){
   if(v.spdWb>17||v.spdEb>15)     warns.push('Speed values seem high for a Capesize — please verify');
   if(v.conWb<30||v.conWb>100)    warns.push('Warranted ballast consumption seems outside normal range (30–100 mt/day)');
   // Lift sanity
-  const liftCalc = Math.min(v.dwt-v.constants, (t.loadDraft - v.constants/v.tpc/100)*v.tpc*100);
-  if(liftCalc<100000) warns.push(`Computed lift of ${Math.round(liftCalc).toLocaleString()} mt seems very low — check draft, TPC, and constants`);
-  if(liftCalc>v.dwt)  errors.push('Computed lift exceeds DWT — check draft and TPC values');
+  // Same lift formula the model uses: DWT − draft loss (SSW draft above load draft × TPC) − constants
+  if(v.dwt>0&&v.tpc>0&&v.draft>0&&t.loadDraft>0){
+    const liftCalc = lift({dwt:v.dwt,draft:v.draft,tpc:v.tpc,constants:v.constants||0},{loadDraft:t.loadDraft});
+    const draftLoss = Math.max(0,v.draft-t.loadDraft)*v.tpc*100;
+    if(liftCalc<=0) errors.push('Computed lift is zero or negative — check DWT, draft, TPC and constants');
+    else if(liftCalc<100000) warns.push(`Computed lift of ${Math.round(liftCalc).toLocaleString()} mt seems very low — check draft, TPC, and constants`);
+    if(draftLoss>v.dwt*0.08) warns.push(`Load draft of ${t.loadDraft}m costs ${Math.round(draftLoss).toLocaleString()} mt of DWT (${(draftLoss/v.dwt*100).toFixed(1)}%) — check the load draft and SSW draft`);
+  }
 
   return {errors, warns, ok: errors.length===0};
 }
@@ -3789,68 +3799,76 @@ function toast(msg,type=''){
 // ═══════════════════════════════════════════════════════════
 // VOYAGE HISTORY
 // ═══════════════════════════════════════════════════════════
-function addVoyageRow(){
-  const tbody=g('voyage-rows');
-  // Remove empty state row if present
-  if(tbody.rows[0]&&tbody.rows[0].cells[0]&&tbody.rows[0].cells[0].colSpan>3) tbody.innerHTML='';
-  const id=Date.now();
-  const tr=document.createElement('tr');
-  tr.id='vr-'+id;
-  tr.innerHTML=`
-    <td><input type="date" style="font-size:11px;padding:3px 5px;width:110px" id="vr-fixdate-${id}"></td>
-    <td><input type="date" style="font-size:11px;padding:3px 5px;width:110px" id="vr-del-${id}"></td>
-    <td><input type="date" style="font-size:11px;padding:3px 5px;width:110px" id="vr-rdel-${id}"></td>
-    <td><input type="number" placeholder="25000" style="font-size:11px;padding:3px 5px;width:90px" id="vr-tc-${id}" onchange="updateVoyageCalc(${id})"></td>
-    <td><input type="number" placeholder="BCI 5TC" style="font-size:11px;padding:3px 5px;width:90px" id="vr-bci-${id}" onchange="updateVoyageCalc(${id})"></td>
-    <td id="vr-acoeff-${id}" style="color:var(--amber);font-family:var(--mono);font-size:11px">—</td>
-    <td id="vr-mcoeff-${id}" style="color:var(--green);font-family:var(--mono);font-size:11px">${lastResult?fmtPct(lastResult.c180):'—'}</td>
-    <td id="vr-diff-${id}" style="font-family:var(--mono);font-size:11px">—</td>
-    <td><input type="text" placeholder="Charterer" style="font-size:11px;padding:3px 5px;width:100px" id="vr-ch-${id}"></td>
-    <td><input type="text" placeholder="Notes" style="font-size:11px;padding:3px 5px;width:120px" id="vr-notes-${id}"></td>
-    <td><button class="btn btn-danger" onclick="document.getElementById('vr-${id}').remove();updateCalibChart()" style="padding:3px 8px;font-size:10px">✕</button></td>`;
-  tbody.appendChild(tr);
+// ── Voyage History: saved in this browser; each fixture keeps its own model coefficient ──
+// Actual coeff = TC rate ÷ the 5TC the fixture is linked to (BCI 180 or 182).
+// Model coeff is captured from the evaluation when the row is added (same index) and can be overwritten,
+// so rows for different ships or dates each compare against the right model number.
+function vhSave(){ try{ localStorage.setItem('bhpVoyHist',JSON.stringify(voyageHistory)); }catch(e){} }
+function vhModel(idx){ return lastResult?+(((idx==='182'?lastResult.c182:lastResult.c180))*100).toFixed(2):null; }
+function addVoyageRow(pre){
+  const idx=(pre&&pre.idx)||'180';
+  voyageHistory.push(Object.assign({id:Date.now()+Math.floor(Math.random()*1000), fixDate:'', vessel:lastResult?lastResult.v.name:'',
+    del:'', rdel:'', tc:'', idx, bci:'', model:vhModel(idx), charterer:'', notes:''}, pre||{}));
+  vhSave(); renderVoyageHistory();
 }
-
-function updateVoyageCalc(id){
-  const tc=+g(`vr-tc-${id}`)?.value, bci=+g(`vr-bci-${id}`)?.value;
-  if(tc>0&&bci>0){
-    const aCoeff=tc/bci;
-    g(`vr-acoeff-${id}`).textContent=fmtPct(aCoeff);
-    const mCoeff=lastResult?lastResult.c180:null;
-    if(mCoeff){
-      const diff=((aCoeff-mCoeff)*100).toFixed(2);
-      const el=g(`vr-diff-${id}`);
-      el.textContent=(diff>=0?'+':'')+diff+'%';
-      el.style.color=diff>=0?'var(--green)':'var(--red)';
-    }
-    updateCalibChart();
+function vhSet(id,k,val){
+  const r=voyageHistory.find(x=>x.id===id); if(!r) return;
+  r[k]=(['tc','bci','model'].includes(k))?(val===''?'':+val):val;
+  vhSave(); vhRowCalc(r); updateCalibChart();
+}
+function vhDel(id){ voyageHistory=voyageHistory.filter(x=>x.id!==id); vhSave(); renderVoyageHistory(); }
+function vhUseCurrent(id){
+  const r=voyageHistory.find(x=>x.id===id); if(!r||!lastResult){ toast('Run an evaluation first','warn'); return; }
+  r.model=vhModel(r.idx); r.vessel=r.vessel||lastResult.v.name; vhSave(); renderVoyageHistory();
+}
+function vhCalc(r){
+  const a=(r.tc>0&&r.bci>0)?r.tc/r.bci*100:null;
+  const d=(a!=null&&r.model>0)?a-r.model:null;
+  return {a,d};
+}
+function vhRowCalc(r){
+  const {a,d}=vhCalc(r);
+  const ae=g(`vr-acoeff-${r.id}`), de=g(`vr-diff-${r.id}`);
+  if(ae) ae.textContent=a==null?'—':a.toFixed(2)+'%';
+  if(de){ de.textContent=d==null?'—':(d>=0?'+':'')+d.toFixed(2)+'%'; de.style.color=d==null?'':d>=0?'var(--green)':'var(--red)'; }
+}
+function renderVoyageHistory(){
+  const tbody=g('voyage-rows'); if(!tbody) return;
+  if(!voyageHistory.length){
+    tbody.innerHTML='<tr><td colspan="13" style="text-align:center;color:var(--text3);padding:24px;font-family:var(--mono);font-size:12px">No voyage history yet — add manually or fetch from AXSMarine</td></tr>';
+    updateCalibChart(); return;
   }
+  const inp=(r,k,type,w,ph='')=>`<input type="${type}" value="${ccEsc(r[k]??'')}" placeholder="${ph}" style="font-size:11px;padding:3px 5px;width:${w}px" onchange="vhSet(${r.id},'${k}',this.value)">`;
+  tbody.innerHTML=voyageHistory.map(r=>`<tr id="vr-${r.id}">
+    <td>${inp(r,'fixDate','date',110)}</td><td>${inp(r,'vessel','text',110,'Vessel')}</td>
+    <td>${inp(r,'del','date',110)}</td><td>${inp(r,'rdel','date',110)}</td>
+    <td>${inp(r,'tc','number',84,'25000')}</td>
+    <td><select style="font-size:11px;padding:3px 5px;width:68px" onchange="vhSet(${r.id},'idx',this.value)"><option value="180" ${r.idx==='180'?'selected':''}>180</option><option value="182" ${r.idx==='182'?'selected':''}>182</option></select></td>
+    <td>${inp(r,'bci','number',84,'5TC')}</td>
+    <td id="vr-acoeff-${r.id}" style="color:var(--amber);font-family:var(--mono);font-size:11px">—</td>
+    <td style="white-space:nowrap">${inp(r,'model','number',66,'%')}<button class="btn btn-ghost" style="padding:2px 6px;font-size:10px;margin-left:3px" title="Use the coefficient from the current evaluation" onclick="vhUseCurrent(${r.id})">↻</button></td>
+    <td id="vr-diff-${r.id}" style="font-family:var(--mono);font-size:11px">—</td>
+    <td>${inp(r,'charterer','text',100,'Charterer')}</td><td>${inp(r,'notes','text',120,'Notes')}</td>
+    <td><button class="btn btn-danger" onclick="vhDel(${r.id})" style="padding:3px 8px;font-size:10px">✕</button></td></tr>`).join('');
+  voyageHistory.forEach(vhRowCalc);
+  updateCalibChart();
 }
-
+function updateVoyageCalc(){ voyageHistory.forEach(vhRowCalc); updateCalibChart(); }
 function updateCalibChart(){
   const card=g('calib-card'), chart=g('calib-chart');
   if(!card||!chart) return;
-  const rows=g('voyage-rows')?.rows;
-  if(!rows||rows.length===0||(rows[0].cells[0]&&rows[0].cells[0].colSpan>3)){card.style.display='none';return;}
+  const pts=voyageHistory.map(r=>({r,...vhCalc(r)})).filter(x=>x.d!=null)
+    .sort((a,b)=>(a.r.fixDate||'').localeCompare(b.r.fixDate||''));
+  if(!voyageHistory.length){ card.style.display='none'; return; }
   card.style.display='block';
-  let bars='';
-  for(const row of rows){
-    const diffEl=row.cells[7];
-    if(!diffEl) continue;
-    const txt=diffEl.textContent;
-    if(!txt||txt==='—') continue;
-    const val=parseFloat(txt);
-    if(isNaN(val)) continue;
-    const h=Math.min(80,Math.abs(val)*8+8);
-    const col=val>=0?'var(--green)':'var(--red)';
-    const fixDate=row.cells[0]?.querySelector('input')?.value||'';
-    bars+=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+  if(!pts.length){ chart.innerHTML='<span style="color:var(--text3);font-size:12px;padding:16px">Enter TC rate, 5TC and model coefficient to see the calibration chart</span>'; return; }
+  const avg=pts.reduce((s,x)=>s+x.d,0)/pts.length;
+  chart.innerHTML=pts.map(x=>{ const val=x.d, h=Math.min(80,Math.abs(val)*8+8), col=val>=0?'var(--green)':'var(--red)';
+    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:34px;max-width:90px">
       <span style="font-size:9px;font-family:var(--mono);color:${col}">${val>=0?'+':''}${val.toFixed(1)}%</span>
-      <div style="width:100%;height:${h}px;background:${col};border-radius:2px 2px 0 0;opacity:.8" title="${txt}"></div>
-      <span style="font-size:9px;color:var(--text3);font-family:var(--mono)">${fixDate.slice(5)||'—'}</span>
-    </div>`;
-  }
-  chart.innerHTML=bars||'<span style="color:var(--text3);font-size:12px;padding:16px">Enter TC rate and 5TC BCI values to see calibration chart</span>';
+      <div style="width:100%;height:${h}px;background:${col};border-radius:2px 2px 0 0;opacity:.8" title="${ccEsc(x.r.vessel||'')} · actual ${x.a.toFixed(2)}% vs model ${(+x.r.model).toFixed(2)}% (5TC ${x.r.idx})"></div>
+      <span style="font-size:9px;color:var(--text3);font-family:var(--mono)">${(x.r.fixDate||'').slice(5)||'—'}</span></div>`; }).join('')
+    +`<div style="align-self:center;padding:0 10px;font-family:var(--mono);font-size:11px;color:var(--text2);white-space:nowrap">Avg ${avg>=0?'+':''}${avg.toFixed(2)}%<br><span style="color:var(--text3)">${pts.length} fixture${pts.length>1?'s':''}</span></div>`;
 }
 
 async function fetchVoyageHistory(){
@@ -3865,7 +3883,6 @@ async function fetchVoyageHistory(){
     if(!resp.ok) throw new Error('AXSMarine API: HTTP '+resp.status+' — verify API key and subscription level');
     const data=await resp.json();
     // Parse fixtures into rows
-    g('voyage-rows').innerHTML='';
     (data.fixtures||data.data||[]).forEach(f=>{
       addVoyageRow();
       // API response shape varies — map best-guess fields
@@ -3990,6 +4007,7 @@ try{ const ps=JSON.parse(localStorage.getItem('bhpPerf')||'null');
   if(ps){ g('perf-on').checked=!!ps.on; g('perf-kn').value=ps.kn; g('perf-pct').value=ps.pct; } }catch(e){}
 initBucketDisplay();
 initFfaGrid();
+renderVoyageHistory();
 // ═══════════════════════════════════════════════════════════
 // C5 $/t COMPARE
 // Concluded hire (% of 5TC or fixed) → implied C5 $/t, across ships.
@@ -4008,7 +4026,7 @@ function ccDefaults(){
   return {
     market:{tc:Math.round((calcWa()||26000)/250)*250, bk, hsfo:+g('b-hsfo')?.value||Math.max(0,bk-100), diff:0,
       lgo:+g('b-lsgo')?.value||900, draft:activeRoute==='C5'?(+g('t-load-draft')?.value||C.loadDraft):C.loadDraft,
-      tStep:2000, bStep:50, basis:'c5eq', gridMode:'delta', gridSel:null, perf:'off'},
+      tStep:2000, bStep:50, sStep:25, basis:'c5eq', gridMode:'delta', gridAxis:'vlsfo', gridSel:null, perf:'off'},
     slots:[ ccNewSlot(1,{src:'eval', pct}), ccNewSlot(2,{name:'BCI 182 (index ship)', base:true}) ],
     nextId:3, scenId:null, scenName:'' };
 }
@@ -4084,7 +4102,7 @@ function ccBreakEvenHire(v,t,target,fp,lgo,gross){
 }
 function initC5Cost(){ if(!cc) ccLoad(); renderC5Cost(); }
 function ccSet(k,val){
-  const num=['tc','bk','hsfo','diff','lgo','draft','tStep','bStep'];
+  const num=['tc','bk','hsfo','diff','lgo','draft','tStep','bStep','sStep'];
   cc.market[k]=num.includes(k)?(+val||0):val;
   if(k==='tc'||k==='bk'){ g('cc-'+k).value=cc.market[k]; g('cc-'+k+'-r').value=cc.market[k]; }
   ccSave(); renderC5Cost(num.includes(k));
@@ -4231,13 +4249,14 @@ function renderC5Cost(numbersOnly){
     g('cc-slots').innerHTML=ccSlotsHtml();
     ['tc','bk'].forEach(k=>{ g('cc-'+k).value=m[k]; g('cc-'+k+'-r').value=m[k]; });
     g('cc-hsfo').value=m.hsfo; g('cc-diff').value=m.diff; g('cc-lgo').value=m.lgo; g('cc-draft').value=m.draft;
-    g('cc-tstep').value=m.tStep; g('cc-bstep').value=m.bStep;
+    g('cc-tstep').value=m.tStep; g('cc-bstep').value=m.bStep; g('cc-sstep').value=m.sStep;
     ccSpreadNote();
   }
   ccSeg('cc-basis',[['c5eq','C5-equivalent'],['net','Net cost']],m.basis,'basis');
   const ps=perfSettings();
   ccSeg('cc-perf',[['off','No allowance'],['on',`CP allowance −${ps.kn} kn / +${ps.pct}%`]],m.perf,'perf');
   ccSeg('cc-grid-mode',[['delta','vs baseline'],['abs','$/t']],m.gridMode,'gridMode');
+  ccSeg('cc-grid-axis',[['vlsfo','VLSFO'],['spread','Spread']],m.gridAxis,'gridAxis');
   const perfOn=m.perf==='on';
   const rows=cc.slots.map((s,i)=>{ const sp=ccSpec(s), name=sp.name, scrub=sp.scrub, hire=ccHire(s,m,scrub);
     // Benchmarks are index definitions, so the CP allowance only applies to real ships.
@@ -4283,22 +4302,33 @@ function renderC5Cost(numbersOnly){
   g('cc-grid-sel').innerHTML=rows.map(x=>`<option value="${x.s.id}" ${x===sel?'selected':''}>${ccEsc(x.name)}</option>`).join('');
   const delta=m.gridMode==='delta'&&sel.s!==base.s;
   const tcs=[-3,-2,-1,0,1,2,3].map(k=>m.tc+k*m.tStep).filter(x=>x>0);
-  const bks=[-3,-2,-1,0,1,2,3].map(k=>m.bk+k*m.bStep).filter(x=>x>0);
-  const cost=(x,tc,bk)=>{ const mm={...m,tc}; return ccCost(x.v,t,ccHire(x.s,mm,x.scrub),ccFuelPx(x.scrub,bk,m),m.lgo,gross).f; };
-  const vals=tcs.map(tc=>bks.map(bk=>delta?cost(sel,tc,bk)-cost(base,tc,bk):cost(sel,tc,bk)));
+  // Columns are bunker scenarios {vl, hs}. VLSFO axis: step VLSFO, spread held. Spread axis: VLSFO held, step the spread.
+  const spread=m.bk-m.hsfo, spreadAxis=m.gridAxis==='spread';
+  const cols=(spreadAxis
+      ?[-3,-2,-1,0,1,2,3].map(k=>{ const sp=spread+k*m.sStep; return {vl:m.bk, hs:m.bk-sp, sp, cur:k===0}; })
+      :[-3,-2,-1,0,1,2,3].map(k=>{ const vl=m.bk+k*m.bStep; return {vl, hs:vl-spread, sp:spread, cur:k===0}; }))
+    .filter(c=>c.vl>0&&c.hs>0);
+  const gridScrub=sel.scrub||(delta&&base.scrub);
+  const cost=(x,tc,c)=>{ const mm={...m,tc}; return ccCost(x.v,t,ccHire(x.s,mm,x.scrub),x.scrub?c.hs:c.vl,m.lgo,gross).f; };
+  const vals=tcs.map(tc=>cols.map(c=>delta?cost(sel,tc,c)-cost(base,tc,c):cost(sel,tc,c)));
   const flat=vals.flat(), mx=Math.max(...flat.map(Math.abs)), lo=Math.min(...flat), hi=Math.max(...flat);
-  let gh=`<table class="cc-grid" style="width:100%;border-collapse:separate;border-spacing:3px"><thead><tr><th style="text-align:left">5TC \\ VLSFO</th>${bks.map(b=>`<th>$${b}</th>`).join('')}</tr></thead><tbody>`;
+  const corner=spreadAxis?'5TC \\ Spread':'5TC \\ VLSFO';
+  const colHead=c=>spreadAxis
+    ?`$${fmt(c.sp)}<div class="cc-sub">H $${fmt(c.hs)}</div>`
+    :`$${fmt(c.vl)}${gridScrub?`<div class="cc-sub">H $${fmt(c.hs)}</div>`:''}`;
+  let gh=`<table class="cc-grid" style="width:100%;border-collapse:separate;border-spacing:3px"><thead><tr><th style="text-align:left">${corner}${(gridScrub||spreadAxis)?'<div class="cc-sub">HSFO</div>':''}</th>${cols.map(c=>`<th>${colHead(c)}</th>`).join('')}</tr></thead><tbody>`;
   tcs.forEach((tc,i)=>{ gh+=`<tr><th style="text-align:left">$${(tc/1000).toFixed(1)}k</th>`;
-    bks.forEach((bk,j)=>{ const v=vals[i][j]; let bg;
+    cols.forEach((c,j)=>{ const v=vals[i][j]; let bg;
       if(delta){ const a=(0.08+0.5*Math.min(1,Math.abs(v)/(mx||1))).toFixed(2); bg=v<=0?`rgba(26,122,60,${a})`:`rgba(192,48,48,${a})`; }
       else { const a=(0.06+0.45*((v-lo)/((hi-lo)||1))).toFixed(2); bg=`rgba(217,85,0,${a})`; }
-      gh+=`<td class="${tc===m.tc&&bk===m.bk?'cur':''}" style="background:${bg}">${delta?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2):v.toFixed(2)}</td>`; });
+      gh+=`<td class="${tc===m.tc&&c.cur?'cur':''}" style="background:${bg}">${delta?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2):v.toFixed(2)}</td>`; });
     gh+='</tr>'; });
   g('cc-grid').innerHTML=gh+'</tbody></table>';
   g('cc-grid-title').textContent=delta?`${sel.name} vs ${base.name} ($/t)`:`${sel.name} — implied $/t`;
-  g('cc-grid-note').textContent=(delta?'Green = cheaper than baseline, red = dearer. ':'')+'Outlined cell = market point. Fixed-hire ships don\'t move with 5TC.'+
-    (anyScrub?` Scrubber ships: HSFO moves with VLSFO, spread held at $${fmt(m.bk-m.hsfo)}.`:'');
-  cc._grid={tcs,bks,vals,delta,title:g('cc-grid-title').textContent};
+  g('cc-grid-note').textContent=(delta?'Green = cheaper than baseline, red = dearer. ':'')+'Outlined cell = market point. Fixed-hire ships don\'t move with 5TC. '+
+    (spreadAxis?`VLSFO held at $${fmt(m.bk)}; columns step the VLSFO–HSFO spread, so only scrubber ships move across a row.`
+      :(gridScrub?`Scrubber ships are priced on the HSFO shown under each VLSFO level (spread held at $${fmt(spread)}).`:''));
+  cc._grid={tcs,cols,vals,delta,spreadAxis,gridScrub,title:g('cc-grid-title').textContent};
   ccChart(rows,t,gross);
   cc._rows=rows; cc._base=base;
 }
@@ -4337,7 +4367,9 @@ function ccCopy(what){
   if(!cc||!cc._rows) renderC5Cost();
   const m=cc.market, gross=m.basis!=='net';
   if(what==='grid'){ const G=cc._grid;
-    let s=G.title+'\n5TC \\ VLSFO\t'+G.bks.map(b=>'$'+b).join('\t')+'\n';
+    let s=G.title+'\n'+(G.spreadAxis?'5TC \\ Spread\t'+G.cols.map(c=>'$'+Math.round(c.sp)).join('\t')+'\nVLSFO\t'+G.cols.map(c=>'$'+Math.round(c.vl)).join('\t')
+      :'5TC \\ VLSFO\t'+G.cols.map(c=>'$'+Math.round(c.vl)).join('\t'))+'\n';
+    if(G.gridScrub||G.spreadAxis) s+='HSFO\t'+G.cols.map(c=>'$'+Math.round(c.hs)).join('\t')+'\n';
     G.tcs.forEach((tc,i)=>{ s+='$'+tc+'\t'+G.vals[i].map(v=>v.toFixed(2)).join('\t')+'\n'; });
     ccCopyText(s); return; }
   const b=cc._base, anyScrub=cc._rows.some(x=>x.scrub);

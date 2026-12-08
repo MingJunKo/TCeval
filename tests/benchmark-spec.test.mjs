@@ -52,6 +52,9 @@ check('Lift = DWT − draft loss − constants', near(lift(ship, t), 180967 - 0.
 check('No draft loss when load draft ≥ SSW draft', lift(BCI182, { ...t, loadDraft: 18.5 }) === 182000 - 800);
 const M = (v) => buildMatrix({ ...v, loadDA: 175000, disDA: 120000 }, t, 10.5, 550, 1, 40, 175000, 120000, 900);
 check('A benchmark against itself scores 100%', near(modelCoeff(M(BCI182), M(BCI182)), 1, 1e-12));
+{ const vm = M(ship), bm = M(BCI180); let sv = 0, sb = 0;
+  vm.fs.forEach(f => vm.bs.forEach(b => { const x = vm.m[f][b].tce, y = bm.m[f][b].tce; if (x > 0 && y > 0) { sv += x; sb += y; } }));
+  check('Coefficient = Σ vessel TCE ÷ Σ benchmark TCE', near(modelCoeff(vm, bm), sv / sb, 1e-12)); }
 for (const mode of ['warranted', 'eco']) {
   const hire = 26000, fr = impliedFreight(hire, ship, t, 550, mode, 175000, 120000, 900);
   const back = tce(ship, t, fr, 550, mode, 175000, 120000, 900).tce;
