@@ -652,11 +652,19 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
   .shell { height: calc(100vh - 52px); }
 }
 /* ── C5 $/t compare ── */
-.cc-slots { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+.cc-slots { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:12px; }
+.cc-slot input[type=number], .cc-slot input[type=text], .cc-slot select { padding:5px 8px; font-size:12px; }
+.cc-slot .cc-num { min-width:90px; font-size:13px; font-weight:600; }
+.cc-unit { font-size:11px; color:var(--text3); white-space:nowrap; }
+.cc-tag { font-size:9px; font-weight:600; background:var(--surface3); color:var(--text2); border-radius:100px; padding:1px 6px; margin-left:4px; letter-spacing:0; }
+.cc-scen { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--surface); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:10px 14px; }
+.cc-scen select, .cc-scen input { width:auto; padding:5px 8px; font-size:12px; }
+.cc-scen .btn { padding:5px 12px; font-size:11.5px; }
+.cc-scen-lbl { font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--text3); }
 .cc-slot { background:var(--surface); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:12px 14px; border-top:3px solid var(--cc-c); position:relative; }
 .cc-slot.base { box-shadow:0 0 0 1.5px var(--cc-c), 0 1px 4px rgba(0,0,0,0.06); }
 .cc-slot-hd { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
-.cc-slot-hd input { font-weight:600; font-size:13px; border:none; background:transparent; padding:2px 0; flex:1; min-width:0; color:var(--text); }
+.cc-slot .cc-slot-hd input[type=text] { font-family:var(--sans); font-weight:600; font-size:13.5px; border:none; border-radius:0; background:transparent; padding:2px 0; flex:1; min-width:0; color:var(--text); box-shadow:none; }
 .cc-slot-hd input:focus { outline:none; border-bottom:1px solid var(--border-med); }
 .cc-x { background:none; border:none; cursor:pointer; color:var(--text3); font-size:13px; padding:2px 4px; }
 .cc-x:hover { color:var(--red); }
@@ -671,8 +679,8 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
 .cc-base-btn.on { background:var(--cc-c); border-color:var(--cc-c); color:#fff; }
 .cc-specgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:4px 6px; margin-top:6px; }
 .cc-specgrid label { font-size:9.5px; color:var(--text3); display:block; }
-.cc-specgrid input { width:100%; font-size:11px; padding:3px 5px; }
-.cc-market { display:grid; grid-template-columns:1.4fr 1.4fr 1fr 1fr 1fr 1.2fr; gap:12px; align-items:end; }
+.cc-slot .cc-specgrid input { width:100%; font-size:11.5px; padding:4px 5px; }
+.cc-market { display:grid; grid-template-columns:1.4fr 1.4fr 1fr 1fr 1fr 1fr 1.2fr; gap:12px; align-items:end; }
 .cc-sl > div { display:flex; gap:8px; align-items:center; }
 .cc-sl input[type=range] { flex:1; accent-color:var(--accent); }
 .cc-sl input[type=number] { width:86px; }
@@ -691,7 +699,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
 .cc-legend { display:flex; flex-wrap:wrap; gap:14px; margin-top:6px; font-size:11px; color:var(--text2); }
 .cc-legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
 #cc-chart svg text { font-family:var(--mono); font-size:10px; fill:var(--text3); }
-@media (max-width:1100px){ .cc-market{grid-template-columns:1fr 1fr 1fr;} .cc-two{grid-template-columns:1fr;} }
+@media (max-width:1100px){ .cc-market{grid-template-columns:1fr 1fr 1fr 1fr;} .cc-two{grid-template-columns:1fr;} }
 </style>
 </head>
 <body>
@@ -1119,6 +1127,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
         </div>
       </div>
       <div style="padding:16px 22px 0">
+        <div id="cc-scen" class="cc-scen mb16"></div>
         <div id="cc-slots" class="cc-slots mb16"></div>
         <div class="card mb16">
           <div class="card-header"><span class="card-title"><span class="dot"></span>Market point</span>
@@ -1127,6 +1136,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
             <div class="cc-market">
               <div class="cc-sl"><label class="lbl">5TC BCI 182 ($/day)</label><div><input type="range" id="cc-tc-r" min="8000" max="50000" step="250" oninput="ccSet('tc',this.value)"><input type="number" id="cc-tc" step="250" oninput="ccSet('tc',this.value)"></div></div>
               <div class="cc-sl"><label class="lbl">VLSFO ($/mt)</label><div><input type="range" id="cc-bk-r" min="250" max="1000" step="5" oninput="ccSet('bk',this.value)"><input type="number" id="cc-bk" step="5" oninput="ccSet('bk',this.value)"></div></div>
+              <div class="field"><label class="lbl">HSFO ($/mt) · <span id="cc-spread" style="font-weight:400;text-transform:none;letter-spacing:0"></span></label><input type="number" id="cc-hsfo" step="5" oninput="ccSet('hsfo',this.value)"></div>
               <div class="field"><label class="lbl">5TC 180 − 182 ($/day)</label><input type="number" id="cc-diff" step="50" oninput="ccSet('diff',this.value)"></div>
               <div class="field"><label class="lbl">LSGO ($/mt)</label><input type="number" id="cc-lgo" step="5" oninput="ccSet('lgo',this.value)"></div>
               <div class="field"><label class="lbl">Load draft (m)</label><input type="number" id="cc-draft" step="0.05" oninput="ccSet('draft',this.value)"></div>
@@ -3937,30 +3947,34 @@ initFfaGrid();
 // ═══════════════════════════════════════════════════════════
 // C5 $/t COMPARE
 // Concluded hire (% of 5TC or fixed) → implied C5 $/t, across ships.
-// Reuses the TCE engine (lift / voyDays / bunkCost) so the numbers tie to the rest of the tool.
+// Reuses the TCE engine (lift / voyDays) so the numbers tie to the rest of the tool.
+// Scrubber ships burn HSFO as main fuel; non-scrubber ships burn VLSFO. LSGO is the same for both.
 // ═══════════════════════════════════════════════════════════
 const CC_COLORS=['#D95500','#1850A0','#1A7A3C','#8A4FBF'];
-const CC_KEY='bhpC5Cmp';
+const CC_KEY='bhpC5Cmp', CC_SCEN_KEY='bhpC5Scen';
 let cc=null;
 function ccEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function ccNewSlot(id,o){ return Object.assign({id, src:'bci182', name:'', hireType:'pct', pct:100, fixed:25000, idx:'182',
+  scrub:null, scrubPrem:0, base:false, spec:null, open:false}, o||{}); }
 function ccDefaults(){
   const pct=lastResult?Math.round(lastResult.c182*1000)/10:100;
-  const C=ROUTES.C5;
+  const C=ROUTES.C5, bk=+g('b-vlsfo')?.value||550;
   return {
-    market:{tc:Math.round((calcWa()||26000)/250)*250, bk:+g('b-vlsfo')?.value||550, diff:0, lgo:+g('b-lsgo')?.value||900,
-      draft:activeRoute==='C5'?(+g('t-load-draft')?.value||C.loadDraft):C.loadDraft, tStep:2000, bStep:50,
-      basis:'c5eq', gridMode:'delta', gridSel:null},
-    slots:[
-      {id:1, src:'eval', name:'', hireType:'pct', pct, fixed:25000, idx:'182', base:false, spec:null, open:false},
-      {id:2, src:'bci182', name:'BCI 182 (index ship)', hireType:'pct', pct:100, fixed:25000, idx:'182', base:true, spec:null, open:false}
-    ], nextId:3 };
+    market:{tc:Math.round((calcWa()||26000)/250)*250, bk, hsfo:+g('b-hsfo')?.value||Math.max(0,bk-100), diff:0,
+      lgo:+g('b-lsgo')?.value||900, draft:activeRoute==='C5'?(+g('t-load-draft')?.value||C.loadDraft):C.loadDraft,
+      tStep:2000, bStep:50, basis:'c5eq', gridMode:'delta', gridSel:null},
+    slots:[ ccNewSlot(1,{src:'eval', pct}), ccNewSlot(2,{name:'BCI 182 (index ship)', base:true}) ],
+    nextId:3, scenId:null, scenName:'' };
 }
 function ccLoad(){
   try{ cc=JSON.parse(localStorage.getItem(CC_KEY)||'null'); }catch(e){ cc=null; }
   if(!cc||!cc.slots||!cc.slots.length) cc=ccDefaults();
+  const d=ccDefaults();
+  cc.market=Object.assign({},d.market,cc.market);            // fill fields added in later versions
+  cc.slots=cc.slots.map(s=>ccNewSlot(s.id,s));
   if(!cc.slots.some(s=>s.base)) cc.slots[0].base=true;
 }
-function ccSave(){ try{ localStorage.setItem(CC_KEY,JSON.stringify(cc)); }catch(e){} }
+function ccSave(){ try{ localStorage.setItem(CC_KEY,JSON.stringify(cc,(k,v)=>k.startsWith('_')?undefined:v)); }catch(e){} }
 function ccTrade(){
   const C=ROUTES.C5;
   return {dist:C.dist, loadRate:C.loadRate, disRate:C.disRate, turnLoad:C.turnLoad, turnDis:C.turnDis,
@@ -3972,34 +3986,37 @@ const CC_SPEC_FIELDS=[['dwt','DWT'],['draft','SSW draft'],['tpc','TPC'],['consta
   ['con_pw','Port mt/d'],['lgo_w_l','LSGO sea'],['loadDA','Load DA $'],['disDA','Disch DA $']];
 // Resolve a slot to a full vessel spec (live for current inputs / benchmarks / registry).
 function ccSpec(s){
-  const C=ROUTES.C5; let v=null, name=s.name;
+  const C=ROUTES.C5; let v=null, name=s.name, scrubFitted=false;
   if(s.src==='eval'){
     v={...readVesselInputs(), loadDA:+g('v-load-da')?.value||C.loadDA, disDA:+g('v-dis-da')?.value||C.disDA};
+    scrubFitted=g('v-scrubber')?.value==='yes';
     if(!name) name=(g('v-name')?.value||'Current vessel')+' (inputs)';
   } else if(s.src==='bci180'||s.src==='bci182'){
     v={...(s.src==='bci180'?BCI180:BCI182)}; if(!name) name=v.name;
   } else if(s.src.startsWith('reg:')){
     const r=registry.find(x=>String(x.id)===s.src.slice(4));
-    if(r&&r.inputs&&r.inputs.vessel) v={...r.inputs.vessel};
+    if(r&&r.inputs&&r.inputs.vessel){ v={...r.inputs.vessel}; scrubFitted=!!(r.inputs.vessel.scrubber||r.scrubber); }
     if(!name) name=r?r.name:'Registry vessel';
   }
-  if(!v) v=s.spec?{...s.spec}:{...BCI182};
+  if(!v){ v=s.spec?{...s.spec}:{...BCI182}; scrubFitted=!!v.scrubber; }
   if(!v.loadDA) v.loadDA=C.loadDA; if(!v.disDA) v.disDA=C.disDA;
+  v.scrubber=scrubFitted;
   s.spec={...v};
-  return {v, name:name||'Vessel'};
-}
-function ccHire(s,m){
-  if(s.hireType==='fixed') return +s.fixed||0;
-  const idx=s.idx==='180'?(+m.tc + +m.diff):+m.tc;
-  return idx*(+s.pct||0)/100;
+  const scrub=s.scrub==null?scrubFitted:!!s.scrub;
+  return {v, name:name||'Vessel', scrub};
 }
 function ccIdxRate(s,m){ return s.idx==='180'?(+m.tc + +m.diff):+m.tc; }
+function ccBaseHire(s,m){ return s.hireType==='fixed'?(+s.fixed||0):ccIdxRate(s,m)*(+s.pct||0)/100; }
+function ccHire(s,m,scrub){ return ccBaseHire(s,m)+(scrub?(+s.scrubPrem||0):0); }
+// Main-fuel price for a ship: HSFO if scrubber, else VLSFO. Across the grid/chart the VLSFO–HSFO spread is held constant.
+function ccFuelPx(scrub,vlsfo,m){ return scrub?Math.max(0,vlsfo-(+m.bk - +m.hsfo)):vlsfo; }
+function ccFuelCost(v,d,mode,fp,lgo){ return bunkCost(v,d,mode,fp,lgo); }
 // Cheapest $/t over full / eco speed. gross=true → C5-equivalent (grossed up for commission).
-function ccCost(v,t,hire,bk,lgo,gross){
+function ccCost(v,t,hire,fp,lgo,gross){
   let best=null;
   for(const mode of ['warranted','eco']){
     const d=voyDays(v,t,mode), L=d.lift;
-    const fuel=bunkCost(v,d,mode,bk,lgo), port=(v.loadDA||0)+(v.disDA||0), misc=t.misc||0;
+    const fuel=ccFuelCost(v,d,mode,fp,lgo), port=(v.loadDA||0)+(v.disDA||0), misc=t.misc||0;
     const den=L*(gross?1-t.comm:1);
     const f=(hire*d.tot+fuel+port+misc)/den;
     const r={f,mode,days:d.tot,lift:L,den,other:fuel+port+misc,
@@ -4008,39 +4025,41 @@ function ccCost(v,t,hire,bk,lgo,gross){
   }
   return best;
 }
-// Hire at which ship's $/t equals target. $/t rises linearly with hire in each mode,
-// so min over modes hits the target at the largest per-mode solution.
-function ccBreakEvenHire(v,t,target,bk,lgo,gross){
+// Hire at which a ship's $/t equals target. $/t rises linearly with hire in each mode,
+// so the min over modes reaches the target at the largest per-mode solution.
+function ccBreakEvenHire(v,t,target,fp,lgo,gross){
   let h=-Infinity;
   for(const mode of ['warranted','eco']){
     const d=voyDays(v,t,mode), L=d.lift;
-    const other=bunkCost(v,d,mode,bk,lgo)+(v.loadDA||0)+(v.disDA||0)+(t.misc||0);
+    const other=ccFuelCost(v,d,mode,fp,lgo)+(v.loadDA||0)+(v.disDA||0)+(t.misc||0);
     h=Math.max(h,(target*L*(gross?1-t.comm:1)-other)/d.tot);
   }
   return h;
 }
 function initC5Cost(){ if(!cc) ccLoad(); renderC5Cost(); }
 function ccSet(k,val){
-  const num=['tc','bk','diff','lgo','draft','tStep','bStep'];
+  const num=['tc','bk','hsfo','diff','lgo','draft','tStep','bStep'];
   cc.market[k]=num.includes(k)?(+val||0):val;
   if(k==='tc'||k==='bk'){ g('cc-'+k).value=cc.market[k]; g('cc-'+k+'-r').value=cc.market[k]; }
-  ccSave(); renderC5Cost(true);
+  ccSave(); renderC5Cost(num.includes(k));
+  if(k==='bk'||k==='hsfo') ccSpreadNote();
 }
 function ccSlot(id,k,val){
   const s=cc.slots.find(x=>x.id===id); if(!s) return;
   if(k==='base'){ cc.slots.forEach(x=>x.base=x.id===id); }
-  else if(k==='src'){ s.src=val; s.name=''; }
+  else if(k==='src'){ s.src=val; s.name=''; s.scrub=null; }
   else if(k==='open'){ s.open=!s.open; }
-  else if(k.startsWith('spec.')){ ccSpec(s); s.spec[k.slice(5)]=+val; if(s.src!=='manual'){ s.name=s.name||ccSpec(s).name; s.src='manual'; } }
-  else s[k]=(k==='pct'||k==='fixed')?+val:val;
+  else if(k==='scrub'){ s.scrub=val==='1'; }
+  else if(k.startsWith('spec.')){ const r=ccSpec(s); s.spec[k.slice(5)]=+val; if(s.src!=='manual'){ s.name=s.name||r.name; s.src='manual'; } }
+  else s[k]=(k==='pct'||k==='fixed'||k==='scrubPrem')?+val:val;
   ccSave();
   // Typing in a field: refresh numbers only so focus isn't lost; structural changes redraw the cards.
-  renderC5Cost(k==='pct'||k==='fixed'||k==='name'||k.startsWith('spec.'));
+  renderC5Cost(['pct','fixed','name','scrubPrem'].includes(k)||k.startsWith('spec.'));
 }
 function ccAddSlot(){
   if(cc.slots.length>=4){ toast('Up to 4 ships','err'); return; }
   const reg=registry.find(r=>r.inputs&&!cc.slots.some(s=>s.src==='reg:'+r.id));
-  cc.slots.push({id:cc.nextId++, src:reg?'reg:'+reg.id:'bci180', name:'', hireType:'pct', pct:100, fixed:25000, idx:'182', base:false, spec:null, open:false});
+  cc.slots.push(ccNewSlot(cc.nextId++,{src:reg?'reg:'+reg.id:'bci180'}));
   ccSave(); renderC5Cost();
 }
 function ccRemove(id){
@@ -4050,28 +4069,104 @@ function ccRemove(id){
   if(wasBase) cc.slots[0].base=true;
   ccSave(); renderC5Cost();
 }
-function ccResetAll(){ cc=ccDefaults(); ccSave(); renderC5Cost(); }
+// ── Saved scenarios ──────────────────────────────────────────
+function ccScenList(){ try{ return JSON.parse(localStorage.getItem(CC_SCEN_KEY)||'[]'); }catch(e){ return []; } }
+function ccScenStore(list){ localStorage.setItem(CC_SCEN_KEY,JSON.stringify(list)); }
+// A saved scenario freezes "current inputs" ships into manual specs, so it reproduces later
+// even after the Inputs page changes. Registry / benchmark ships stay linked (with a spec snapshot as fallback).
+function ccSnapshot(){
+  const slots=cc.slots.map(s=>{ const r=ccSpec(s); const c=JSON.parse(JSON.stringify(s));
+    if(s.src==='eval'){ c.src='manual'; c.name=s.name||r.name.replace(/ \(inputs\)$/,''); }
+    c.spec={...r.v}; return c; });
+  return {market:{...cc.market}, slots, nextId:cc.nextId};
+}
+function ccScenSaveAs(){
+  const el=g('cc-scen-name'), name=(el?.value||'').trim();
+  if(!name){ toast('Name the scenario first','warn'); el?.focus(); return; }
+  const list=ccScenList();
+  const ex=list.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(ex&&!confirm(`Overwrite saved scenario "${name}"?`)) return;
+  const snap=ccSnapshot(), now=new Date().toISOString();
+  if(ex) Object.assign(ex,snap,{saved:now}); else list.unshift({id:Date.now(),name,saved:now,...snap});
+  ccScenStore(list); cc.scenId=(ex||list[0]).id; cc.scenName=name; ccSave(); renderC5Cost(); toast('Scenario saved');
+}
+function ccScenUpdate(){
+  const list=ccScenList(), ex=list.find(x=>x.id===cc.scenId);
+  if(!ex){ ccScenSaveAs(); return; }
+  Object.assign(ex,ccSnapshot(),{saved:new Date().toISOString()}); ccScenStore(list); renderC5Cost(); toast('Scenario updated');
+}
+function ccScenLoad(id){
+  if(!id) return;
+  const ex=ccScenList().find(x=>String(x.id)===String(id)); if(!ex) return;
+  cc={...ccDefaults(), market:{...ccDefaults().market,...ex.market}, slots:ex.slots.map(s=>ccNewSlot(s.id,s)),
+    nextId:ex.nextId||Math.max(...ex.slots.map(s=>s.id))+1, scenId:ex.id, scenName:ex.name};
+  if(!cc.slots.some(s=>s.base)) cc.slots[0].base=true;
+  ccSave(); renderC5Cost(); toast('Loaded "'+ex.name+'"');
+}
+function ccScenDelete(){
+  const list=ccScenList(), ex=list.find(x=>x.id===cc.scenId); if(!ex) return;
+  if(!confirm(`Delete saved scenario "${ex.name}"?`)) return;
+  ccScenStore(list.filter(x=>x.id!==ex.id)); cc.scenId=null; cc.scenName=''; ccSave(); renderC5Cost(); toast('Scenario deleted');
+}
+function ccScenNew(){ cc=ccDefaults(); ccSave(); renderC5Cost(); }
+function ccScenExport(){
+  const list=ccScenList(); if(!list.length){ toast('No saved scenarios','err'); return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(list,null,1)],{type:'application/json'}));
+  a.download=`c5_scenarios_${new Date().toISOString().slice(0,10)}.json`; a.click();
+}
+function ccScenImport(file){
+  if(!file) return; const rd=new FileReader();
+  rd.onload=()=>{ try{ const inc=JSON.parse(rd.result); if(!Array.isArray(inc)) throw 0;
+      const list=ccScenList(); let n=0;
+      inc.forEach(x=>{ if(!x||!x.name||!Array.isArray(x.slots)) return; const i=list.findIndex(y=>y.id===x.id);
+        if(i>=0) list[i]=x; else list.push(x); n++; });
+      ccScenStore(list); renderC5Cost(); toast(`Imported ${n} scenario${n===1?'':'s'}`);
+    }catch(e){ toast('Not a scenarios file','err'); } };
+  rd.readAsText(file);
+}
+function ccScenBar(){
+  const list=ccScenList();
+  const fmtD=d=>{ const x=new Date(d); return isNaN(x)?'':x.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}); };
+  const opts=`<option value="">${list.length?'Load saved scenario…':'No saved scenarios yet'}</option>`+
+    list.map(x=>`<option value="${x.id}" ${x.id===cc.scenId?'selected':''}>${ccEsc(x.name)} · ${fmtD(x.saved)}</option>`).join('');
+  g('cc-scen').innerHTML=`
+    <span class="cc-scen-lbl">Scenario</span>
+    <select onchange="ccScenLoad(this.value)" style="max-width:260px">${opts}</select>
+    <input id="cc-scen-name" type="text" placeholder="Name, e.g. Ship X at 104% vs fleet" value="${ccEsc(cc.scenName||'')}" style="max-width:240px">
+    <button class="btn btn-secondary" onclick="ccScenSaveAs()">Save as</button>
+    ${cc.scenId?`<button class="btn btn-ghost" onclick="ccScenUpdate()" title="Overwrite the loaded scenario with what's on screen">Update</button>
+      <button class="btn btn-ghost" onclick="ccScenDelete()" title="Delete the loaded scenario">Delete</button>`:''}
+    <span style="flex:1"></span>
+    <button class="btn btn-ghost" onclick="ccScenNew()" title="Start again from current inputs vs BCI 182">New</button>
+    <button class="btn btn-ghost" onclick="ccScenExport()" title="Download all saved scenarios as a file">Export</button>
+    <label class="btn btn-ghost" style="cursor:pointer" title="Load scenarios from a file">Import<input type="file" accept=".json,application/json" style="display:none" onchange="ccScenImport(this.files[0]);this.value=''"></label>`;
+}
+// ── Rendering ────────────────────────────────────────────────
 function ccSlotsHtml(){
   const regOpts=registry.filter(r=>r.inputs&&r.inputs.vessel)
     .map(r=>`<option value="reg:${ccEsc(r.id)}">Registry · ${ccEsc(r.name)}</option>`).join('');
   return cc.slots.map((s,i)=>{
-    const {v,name}=ccSpec(s); const c=CC_COLORS[i%CC_COLORS.length];
+    const {v,name,scrub}=ccSpec(s); const c=CC_COLORS[i%CC_COLORS.length];
     const srcOpts=`<option value="eval">Current inputs</option><option value="bci182">BCI 182 benchmark</option><option value="bci180">BCI 180 benchmark</option>${regOpts}<option value="manual">Manual specs</option>`
       .replace(`value="${ccEsc(s.src)}"`,`value="${ccEsc(s.src)}" selected`);
     const spec=CC_SPEC_FIELDS.map(([k,l])=>`<div><label>${l}</label><input type="number" value="${v[k]??''}" onchange="ccSlot(${s.id},'spec.${k}',this.value)"></div>`).join('');
     return `<div class="cc-slot ${s.base?'base':''}" style="--cc-c:${c}">
-      <div class="cc-slot-hd"><input value="${ccEsc(s.name||name)}" oninput="ccSlot(${s.id},'name',this.value)" title="Rename">
+      <div class="cc-slot-hd"><input type="text" value="${ccEsc(s.name||name)}" oninput="ccSlot(${s.id},'name',this.value)" title="Rename">
         <span class="cc-base-btn ${s.base?'on':''}" onclick="ccSlot(${s.id},'base')" title="Compare the other ships against this one">${s.base?'Baseline':'Set baseline'}</span>
         ${cc.slots.length>1?`<button class="cc-x" onclick="ccRemove(${s.id})" title="Remove">✕</button>`:''}</div>
       <div class="cc-row"><span class="lbl">Source</span><select class="grow" onchange="ccSlot(${s.id},'src',this.value)">${srcOpts}</select></div>
       <div class="cc-row"><span class="lbl">Hire</span>
         <div class="cc-seg"><button class="${s.hireType==='pct'?'on':''}" onclick="ccSlot(${s.id},'hireType','pct')">% of 5TC</button><button class="${s.hireType==='fixed'?'on':''}" onclick="ccSlot(${s.id},'hireType','fixed')">Fixed</button></div>
         ${s.hireType==='pct'
-          ?`<input class="grow" type="number" step="0.1" value="${s.pct}" oninput="ccSlot(${s.id},'pct',this.value)"><span class="lbl" style="min-width:0">%</span>`
-          :`<input class="grow" type="number" step="250" value="${s.fixed}" oninput="ccSlot(${s.id},'fixed',this.value)"><span class="lbl" style="min-width:0">$/day</span>`}
+          ?`<input class="grow cc-num" type="number" step="0.1" value="${s.pct}" oninput="ccSlot(${s.id},'pct',this.value)"><span class="cc-unit">%</span>`
+          :`<input class="grow cc-num" type="number" step="250" value="${s.fixed}" oninput="ccSlot(${s.id},'fixed',this.value)"><span class="cc-unit">$/day</span>`}
       </div>
       ${s.hireType==='pct'?`<div class="cc-row"><span class="lbl">Linked to</span><select class="grow" onchange="ccSlot(${s.id},'idx',this.value)" title="Index the hire is linked to"><option value="182" ${s.idx==='182'?'selected':''}>BCI 5TC 182</option><option value="180" ${s.idx==='180'?'selected':''}>BCI 5TC 180</option></select></div>`:''}
-      <div class="cc-spec">${Math.round(v.dwt).toLocaleString()} dwt · ${v.draft}m · TPC ${v.tpc}<br>Full ${v.spd_w_l}/${v.spd_w_b} kn on ${v.con_w_l}/${v.con_w_b} · Eco ${v.spd_e_l}/${v.spd_e_b} kn on ${v.con_e_l}/${v.con_e_b} <span style="opacity:.7">(ldn/bal)</span></div>
+      <div class="cc-row"><span class="lbl">Fuel</span>
+        <div class="cc-seg"><button class="${!scrub?'on':''}" onclick="ccSlot(${s.id},'scrub','0')">VLSFO</button><button class="${scrub?'on':''}" onclick="ccSlot(${s.id},'scrub','1')">Scrubber · HSFO</button></div>
+        ${scrub?`<input class="grow cc-num" type="number" step="50" value="${s.scrubPrem||0}" oninput="ccSlot(${s.id},'scrubPrem',this.value)" title="Scrubber premium added to hire"><span class="cc-unit">+$/day</span>`:''}
+      </div>
+      <div class="cc-spec">${Math.round(v.dwt).toLocaleString()} dwt · ${v.draft}m · TPC ${v.tpc}${v.scrubber?' · scrubber fitted':''}<br>Full ${v.spd_w_l}/${v.spd_w_b} kn on ${v.con_w_l}/${v.con_w_b} · Eco ${v.spd_e_l}/${v.spd_e_b} kn on ${v.con_e_l}/${v.con_e_b} <span style="opacity:.7">(ldn/bal)</span></div>
       <div style="margin-top:6px"><a href="#" onclick="ccSlot(${s.id},'open');return false" style="font-size:10.5px;color:var(--accent);text-decoration:none">${s.open?'▾ Hide specs':'▸ Edit specs'}</a></div>
       ${s.open?`<div class="cc-specgrid">${spec}</div><div class="lbl" style="font-size:10px;margin-top:4px">Editing a spec turns this ship into manual specs.</div>`:''}
     </div>`;
@@ -4080,42 +4175,47 @@ function ccSlotsHtml(){
 function ccSeg(el,opts,cur,key){
   g(el).innerHTML=opts.map(([v,l])=>`<button class="${cur===v?'on':''}" onclick="ccSet('${key}','${v}')">${l}</button>`).join('');
 }
-function ccFmt(x,d=2){ return (x<0?'−':'')+'$'+Math.abs(x).toFixed(d); }
 function ccSigned(x,d=2,u='/t'){ return (x>0?'+':x<0?'−':'')+'$'+Math.abs(x).toFixed(d)+u; }
+function ccSpreadNote(){ const m=cc.market; const el=g('cc-spread'); if(el) el.textContent='Spread $'+fmt(m.bk-m.hsfo); }
 function renderC5Cost(numbersOnly){
   if(!cc) ccLoad();
   const m=cc.market, t=ccTrade(), gross=m.basis!=='net';
   if(!numbersOnly){
+    ccScenBar();
     g('cc-slots').innerHTML=ccSlotsHtml();
     ['tc','bk'].forEach(k=>{ g('cc-'+k).value=m[k]; g('cc-'+k+'-r').value=m[k]; });
-    g('cc-diff').value=m.diff; g('cc-lgo').value=m.lgo; g('cc-draft').value=m.draft;
+    g('cc-hsfo').value=m.hsfo; g('cc-diff').value=m.diff; g('cc-lgo').value=m.lgo; g('cc-draft').value=m.draft;
     g('cc-tstep').value=m.tStep; g('cc-bstep').value=m.bStep;
+    ccSpreadNote();
   }
   ccSeg('cc-basis',[['c5eq','C5-equivalent'],['net','Net cost']],m.basis,'basis');
   ccSeg('cc-grid-mode',[['delta','vs baseline'],['abs','$/t']],m.gridMode,'gridMode');
-  const rows=cc.slots.map((s,i)=>{ const {v,name}=ccSpec(s); const hire=ccHire(s,m);
-    return {s,v,name,hire,c:CC_COLORS[i%CC_COLORS.length],r:ccCost(v,t,hire,m.bk,m.lgo,gross)}; });
+  const rows=cc.slots.map((s,i)=>{ const {v,name,scrub}=ccSpec(s); const hire=ccHire(s,m,scrub);
+    return {s,v,name,scrub,hire,c:CC_COLORS[i%CC_COLORS.length],r:ccCost(v,t,hire,ccFuelPx(scrub,m.bk,m),m.lgo,gross)}; });
   const base=rows.find(x=>x.s.base)||rows[0];
   rows.forEach(x=>{
     x.dT=x.r.f-base.r.f;
     x.perVoy=x.dT*x.r.lift; x.voyYr=365/x.r.days; x.perYr=x.perVoy*x.voyYr;
-    const beH=ccBreakEvenHire(x.v,t,base.r.f,m.bk,m.lgo,gross);
-    x.be=x.s.hireType==='pct'?{txt:(beH/ccIdxRate(x.s,m)*100).toFixed(1)+'%',sub:'$'+fmt(beH)+'/day'}:{txt:'$'+fmt(beH),sub:'per day fixed'};
+    const beH=ccBreakEvenHire(x.v,t,base.r.f,ccFuelPx(x.scrub,m.bk,m),m.lgo,gross)-(x.scrub?(+x.s.scrubPrem||0):0);
+    x.be=x.s.hireType==='pct'?{txt:(beH/ccIdxRate(x.s,m)*100).toFixed(1)+'%',sub:'$'+fmt(beH)+'/day'+(x.scrub&&x.s.scrubPrem?' + prem':'')}
+      :{txt:'$'+fmt(beH),sub:'per day fixed'+(x.scrub&&x.s.scrubPrem?' + prem':'')};
   });
+  const fuelTag=x=>x.scrub?'HSFO':'VLSFO';
   // KPI tiles
   g('cc-kpis').innerHTML=rows.map(x=>`<div class="kpi" style="--cc-c:${x.c}">
-    <div class="kpi-label">${ccEsc(x.name)}</div>
+    <div class="kpi-label">${ccEsc(x.name)}${x.scrub?' <span class="cc-tag">Scrubber</span>':''}</div>
     <div class="kpi-value" style="color:${x.c}">$${x.r.f.toFixed(2)}<span style="font-size:12px;font-weight:500">/t</span></div>
     <div class="kpi-sub">${x.s===base.s?'Baseline':`<span style="color:${x.dT<=0?'var(--green)':'var(--red)'};font-weight:600">${ccSigned(x.dT)}</span> · ${x.dT<=0?'saves':'costs'} $${(Math.abs(x.perYr)/1e6).toFixed(2)}m/yr`}<br>
-    $${fmt(x.hire)}/day · ${x.r.mode==='eco'?'eco':'full speed'}${x.s===base.s?'':` · B/E ${x.be.txt}`}</div></div>`).join('');
+    $${fmt(x.hire)}/day · ${x.r.mode==='eco'?'eco':'full speed'} · ${fuelTag(x)}${x.s===base.s?'':` · B/E ${x.be.txt}`}</div></div>`).join('');
   // Detail table
   const tot=Math.max(...rows.map(x=>x.r.f));
-  let h=`<thead><tr><th>Ship</th><th>Hire basis</th><th>Hire $/day</th><th>Speed</th><th>Voyage days</th><th>Lift (mt)</th><th>$/t</th><th>vs baseline</th><th>Per voyage</th><th>Per year</th><th>Break-even hire</th><th style="text-align:left">Cost split (hire · fuel · port)</th></tr></thead><tbody>`;
+  let h=`<thead><tr><th>Ship</th><th>Hire basis</th><th>Hire $/day</th><th>Speed · fuel</th><th>Voyage days</th><th>Lift (mt)</th><th>$/t</th><th>vs baseline</th><th>Per voyage</th><th>Per year</th><th>Break-even hire</th><th style="text-align:left">Cost split (hire · fuel · port)</th></tr></thead><tbody>`;
   rows.forEach(x=>{
     const p=x.r.parts, w=v=>(v/tot*100).toFixed(1)+'%';
     const isB=x.s===base.s, cls=x.dT<=0?'pos':'neg';
+    const basis=(x.s.hireType==='pct'?x.s.pct.toFixed(1)+'% × 5TC '+x.s.idx:'Fixed')+(x.scrub&&x.s.scrubPrem?` + $${fmt(x.s.scrubPrem)}`:'');
     h+=`<tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${x.c};margin-right:6px"></span>${ccEsc(x.name)}</td>
-      <td>${x.s.hireType==='pct'?x.s.pct.toFixed(1)+'% × 5TC '+x.s.idx:'Fixed'}</td><td>${fmt(x.hire)}</td><td>${x.r.mode==='eco'?'Eco':'Full'}</td>
+      <td>${basis}</td><td>${fmt(x.hire)}</td><td>${x.r.mode==='eco'?'Eco':'Full'} · ${fuelTag(x)}</td>
       <td>${x.r.days.toFixed(2)}</td><td>${fmt(x.r.lift)}</td><td class="hi">$${x.r.f.toFixed(3)}</td>
       <td class="${isB?'':cls}">${isB?'—':ccSigned(x.dT,3)}</td><td class="${isB?'':cls}">${isB?'—':ccSigned(x.perVoy,0,'')}</td>
       <td class="${isB?'':cls}">${isB?'—':ccSigned(x.perYr/1e6,2,'m')}</td><td>${isB?'—':x.be.txt+' <span style="color:var(--text3)">('+x.be.sub+')</span>'}</td>
@@ -4123,7 +4223,8 @@ function renderC5Cost(numbersOnly){
       <div style="font-size:10px;color:var(--text3);margin-top:2px">$${p.hire.toFixed(2)} · $${p.fuel.toFixed(2)} · $${p.port.toFixed(2)}</div></td></tr>`;
   });
   g('cc-table').innerHTML=h+'</tbody>';
-  g('cc-tbl-note').textContent=`5TC 182 $${fmt(m.tc)} · VLSFO $${fmt(m.bk)} · ${gross?'C5-equivalent (incl. '+(t.comm*100).toFixed(2)+'% comm)':'net cost, no commission'} · per year = voyages/yr × lift`;
+  const anyScrub=rows.some(x=>x.scrub);
+  g('cc-tbl-note').textContent=`5TC 182 $${fmt(m.tc)} · VLSFO $${fmt(m.bk)}${anyScrub?` · HSFO $${fmt(m.hsfo)}`:''} · ${gross?'C5-equivalent (incl. '+(t.comm*100).toFixed(2)+'% comm)':'net cost, no commission'} · per year = voyages/yr × lift`;
   // Grid
   const others=rows.filter(x=>x.s!==base.s);
   let sel=rows.find(x=>String(x.s.id)===String(m.gridSel));
@@ -4132,9 +4233,8 @@ function renderC5Cost(numbersOnly){
   const delta=m.gridMode==='delta'&&sel.s!==base.s;
   const tcs=[-3,-2,-1,0,1,2,3].map(k=>m.tc+k*m.tStep).filter(x=>x>0);
   const bks=[-3,-2,-1,0,1,2,3].map(k=>m.bk+k*m.bStep).filter(x=>x>0);
-  const val=(tc,bk)=>{ const mm={...m,tc}; const a=ccCost(sel.v,t,ccHire(sel.s,mm),bk,m.lgo,gross).f;
-    return delta?a-ccCost(base.v,t,ccHire(base.s,mm),bk,m.lgo,gross).f:a; };
-  const vals=tcs.map(tc=>bks.map(bk=>val(tc,bk)));
+  const cost=(x,tc,bk)=>{ const mm={...m,tc}; return ccCost(x.v,t,ccHire(x.s,mm,x.scrub),ccFuelPx(x.scrub,bk,m),m.lgo,gross).f; };
+  const vals=tcs.map(tc=>bks.map(bk=>delta?cost(sel,tc,bk)-cost(base,tc,bk):cost(sel,tc,bk)));
   const flat=vals.flat(), mx=Math.max(...flat.map(Math.abs)), lo=Math.min(...flat), hi=Math.max(...flat);
   let gh=`<table class="cc-grid" style="width:100%;border-collapse:separate;border-spacing:3px"><thead><tr><th style="text-align:left">5TC \\ VLSFO</th>${bks.map(b=>`<th>$${b}</th>`).join('')}</tr></thead><tbody>`;
   tcs.forEach((tc,i)=>{ gh+=`<tr><th style="text-align:left">$${(tc/1000).toFixed(1)}k</th>`;
@@ -4145,35 +4245,33 @@ function renderC5Cost(numbersOnly){
     gh+='</tr>'; });
   g('cc-grid').innerHTML=gh+'</tbody></table>';
   g('cc-grid-title').textContent=delta?`${sel.name} vs ${base.name} ($/t)`:`${sel.name} — implied $/t`;
-  g('cc-grid-note').textContent=delta?'Green = cheaper than baseline, red = dearer. Outlined cell = market point. Fixed-hire ships don\'t move with 5TC.'
-    :'Implied C5 $/t at each 5TC / VLSFO level. Outlined cell = market point.';
+  g('cc-grid-note').textContent=(delta?'Green = cheaper than baseline, red = dearer. ':'')+'Outlined cell = market point. Fixed-hire ships don\'t move with 5TC.'+
+    (anyScrub?` Scrubber ships: HSFO moves with VLSFO, spread held at $${fmt(m.bk-m.hsfo)}.`:'');
   cc._grid={tcs,bks,vals,delta,title:g('cc-grid-title').textContent};
-  // Chart
   ccChart(rows,t,gross);
   cc._rows=rows; cc._base=base;
 }
 function ccChart(rows,t,gross){
   const m=cc.market, W=560, H=230, P={l:46,r:12,t:10,b:26};
   const x0=Math.max(200,m.bk-250), x1=m.bk+250, xs=[]; for(let b=x0;b<=x1;b+=10) xs.push(b);
-  const series=rows.map(x=>xs.map(b=>ccCost(x.v,t,x.hire,b,m.lgo,gross).f));
+  const series=rows.map(x=>xs.map(b=>ccCost(x.v,t,x.hire,ccFuelPx(x.scrub,b,m),m.lgo,gross).f));
   const all=series.flat(); let y0=Math.min(...all), y1=Math.max(...all); const pad=(y1-y0)*0.08||0.5; y0-=pad; y1+=pad;
   const X=b=>P.l+(b-x0)/(x1-x0)*(W-P.l-P.r), Y=v=>P.t+(1-(v-y0)/(y1-y0))*(H-P.t-P.b);
-  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Implied C5 dollars per tonne against bunker price">`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Implied C5 dollars per tonne against VLSFO price">`;
   const nT=5; for(let i=0;i<=nT;i++){ const v=y0+(y1-y0)*i/nT, y=Y(v);
     s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" stroke="var(--border)"/><text x="${P.l-6}" y="${y+3}" text-anchor="end">$${v.toFixed(1)}</text>`; }
   for(let b=Math.ceil(x0/100)*100;b<=x1;b+=100) s+=`<text x="${X(b)}" y="${H-8}" text-anchor="middle">$${b}</text>`;
   s+=`<line x1="${X(m.bk)}" x2="${X(m.bk)}" y1="${P.t}" y2="${H-P.b}" stroke="var(--text3)" stroke-dasharray="3 3"/>`;
   series.forEach((ser,i)=>{ const d=ser.map((v,j)=>(j?'L':'M')+X(xs[j]).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
-    s+=`<path d="${d}" fill="none" stroke="${rows[i].c}" stroke-width="${rows[i].s.base?2.5:2}" ${rows[i].s.base?'':''}/>`;
+    s+=`<path d="${d}" fill="none" stroke="${rows[i].c}" stroke-width="${rows[i].s.base?2.5:2}" ${rows[i].scrub?'stroke-dasharray="6 3"':''}/>`;
     s+=`<circle cx="${X(m.bk)}" cy="${Y(rows[i].r.f)}" r="3.5" fill="${rows[i].c}"/>`; });
-  // Crossovers vs baseline
   const bi=rows.findIndex(x=>x.s.base);
   series.forEach((ser,i)=>{ if(i===bi) return; for(let j=1;j<xs.length;j++){
     const a=ser[j-1]-series[bi][j-1], b2=ser[j]-series[bi][j];
     if(a*b2<0){ const fr=a/(a-b2), bx=xs[j-1]+fr*10, by=ser[j-1]+fr*(ser[j]-ser[j-1]);
-      s+=`<circle cx="${X(bx)}" cy="${Y(by)}" r="4" fill="none" stroke="var(--text)" stroke-width="1.2"><title>Crossover ≈ $${Math.round(bx)}/mt</title></circle><text x="${X(bx)}" y="${Y(by)-8}" text-anchor="middle">≈$${Math.round(bx)}</text>`; } } });
+      s+=`<circle cx="${X(bx)}" cy="${Y(by)}" r="4" fill="none" stroke="var(--text)" stroke-width="1.2"><title>Crossover ≈ $${Math.round(bx)}/mt VLSFO</title></circle><text x="${X(bx)}" y="${Y(by)-8}" text-anchor="middle">≈$${Math.round(bx)}</text>`; } } });
   g('cc-chart').innerHTML=s+'</svg>';
-  g('cc-legend').innerHTML=rows.map(x=>`<span><i style="background:${x.c}"></i>${ccEsc(x.name)}${x.s.base?' (baseline)':''}</span>`).join('')+'<span style="color:var(--text3)">┆ market point · ○ crossover with baseline</span>';
+  g('cc-legend').innerHTML=rows.map(x=>`<span><i style="background:${x.c}"></i>${ccEsc(x.name)}${x.s.base?' (baseline)':''}${x.scrub?' · dashed = HSFO':''}</span>`).join('')+'<span style="color:var(--text3)">┆ market point · ○ crossover with baseline · x-axis is VLSFO</span>';
 }
 function ccCopyText(txt){
   const done=()=>toast('Copied');
@@ -4191,9 +4289,9 @@ function ccCopy(what){
     let s=G.title+'\n5TC \\ VLSFO\t'+G.bks.map(b=>'$'+b).join('\t')+'\n';
     G.tcs.forEach((tc,i)=>{ s+='$'+tc+'\t'+G.vals[i].map(v=>v.toFixed(2)).join('\t')+'\n'; });
     ccCopyText(s); return; }
-  const b=cc._base;
-  let s=`C5 implied $/t — 5TC 182 $${fmt(m.tc)}/day, VLSFO $${fmt(m.bk)}/mt (${gross?'C5-equivalent incl. commission':'net cost'})\n`;
-  cc._rows.forEach(x=>{ s+=`• ${x.name}: $${x.r.f.toFixed(2)}/t at $${fmt(x.hire)}/day (${x.s.hireType==='pct'?x.s.pct.toFixed(1)+'% of 5TC '+x.s.idx:'fixed'}, ${x.r.mode==='eco'?'eco':'full speed'})`;
+  const b=cc._base, anyScrub=cc._rows.some(x=>x.scrub);
+  let s=`C5 implied $/t — 5TC 182 $${fmt(m.tc)}/day, VLSFO $${fmt(m.bk)}/mt${anyScrub?`, HSFO $${fmt(m.hsfo)}/mt`:''} (${gross?'C5-equivalent incl. commission':'net cost'})\n`;
+  cc._rows.forEach(x=>{ s+=`• ${x.name}${x.scrub?' (scrubber)':''}: $${x.r.f.toFixed(2)}/t at $${fmt(x.hire)}/day (${x.s.hireType==='pct'?x.s.pct.toFixed(1)+'% of 5TC '+x.s.idx:'fixed'}${x.scrub&&x.s.scrubPrem?' + $'+fmt(x.s.scrubPrem)+' scrubber premium':''}, ${x.r.mode==='eco'?'eco':'full speed'})`;
     if(x.s!==b.s) s+=` — ${ccSigned(x.dT)} vs ${b.name} (≈ ${ccSigned(x.perYr/1e6,2,'m')}/yr); break-even ${x.be.txt}`;
     s+='\n'; });
   ccCopyText(s);
