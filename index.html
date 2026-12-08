@@ -686,6 +686,8 @@ body.no-visuals .viz, body.no-visuals #ship3d-card { display:none !important; }
 @keyframes twinkle { 0%,100% { opacity:.35; } 50% { opacity:.12; } }
 @media (prefers-reduced-motion: reduce) { .twinkle { animation:none; } }
 @media print { #ship3d-card, .viz, .viz-toggle { display:none !important; } .page-header { background-image:none !important; } }
+.tab-error { margin:12px 22px; padding:10px 14px; border:1px solid var(--red); background:var(--red-soft); border-radius:var(--radius-sm); font-size:12px; color:var(--text2); line-height:1.6; }
+.tab-error code { font-family:var(--mono); font-size:11px; color:var(--red); }
 /* ── Registry loaded note ── */
 .reg-note { margin:12px 22px 0; padding:9px 14px; background:var(--accent-light); border:1px solid var(--accent); border-radius:var(--radius-sm); font-size:12px; color:var(--text2); display:flex; justify-content:space-between; align-items:flex-start; gap:12px; line-height:1.6; }
 /* ── Lift reconciliation ── */
@@ -1561,13 +1563,30 @@ setInterval(()=>{ document.getElementById('clock').textContent = new Date().toUT
 // ═══════════════════════════════════════════════════════════
 const TABS = ['inputs','results','scrubber','routes','c5cost','registry','benchmark','apiguide','history','safety'];
 let ship3dPending=false;
+function tabError(id,e){
+  console.error(e);
+  const pane=document.getElementById('tab-'+id); if(!pane) return;
+  let box=pane.querySelector('.tab-error');
+  if(!box){ box=document.createElement('div'); box.className='tab-error'; pane.prepend(box); }
+  box.innerHTML=`<b>This page hit an error and couldn't finish drawing.</b> Please send this line to whoever maintains the tool:<br><code>${ccEsc(String(e&&e.message||e))} @ ${ccEsc(String((e&&e.stack||'').split('\n')[1]||'').trim())}</code>`;
+}
 function switchTab(id){
-  if(id==='routes') initRouteCompare();
-  if(id==='c5cost') initC5Cost();
+  // Switch first, so a page that fails to draw can never trap you on the previous tab
   TABS.forEach(t=>{
     document.getElementById('tab-'+t)?.classList.toggle('active',t===id);
     document.getElementById('nav-'+t)?.classList.toggle('active',t===id);
   });
+  try{ if(id==='routes') initRouteCompare(); }catch(e){ tabError(id,e); }
+  if(id==='c5cost'){
+    try{ initC5Cost(); }
+    catch(e){
+      // Most likely a saved working state this version can't read: start the page fresh and try once more.
+      // Saved scenarios and the registry are not touched.
+      console.error('C5 $/t Compare failed, resetting its working state',e);
+      try{ localStorage.removeItem('bhpC5Cmp'); cc=null; initC5Cost(); toast('C5 $/t Compare was reset — saved scenarios are unaffected','warn'); }
+      catch(e2){ tabError(id,e2); }
+    }
+  }
   // The 3D view needs the Results tab visible to size itself
   if(id==='results'&&lastResult&&(ship3dPending||!ship3d)){ ship3dPending=false; setTimeout(()=>mountShip3D(lastResult),30); }
   if(id==='registry') setTimeout(()=>{ if(typeof renderConstellation==='function') renderConstellation(); },0);
@@ -4237,22 +4256,6 @@ function exportPDF(){
 }
 
 // ═══════════════════════════════════════════════════════════
-// INITIALISATION
-// ═══════════════════════════════════════════════════════════
-renderRegistry();
-calcAgeAdj();
-calcAgeFromBuilt();  // auto-populate age from default year built
-try{ const cm=localStorage.getItem('bhpCoefMethod'); if(cm&&g('coef-method')) g('coef-method').value=cm; }catch(e){}
-try{ const ps=JSON.parse(localStorage.getItem('bhpPerf')||'null');
-  if(ps){ g('perf-on').checked=!!ps.on; g('perf-kn').value=ps.kn; g('perf-pct').value=ps.pct; } }catch(e){}
-initBucketDisplay();
-initFfaGrid();
-renderVoyageHistory();
-try{ if(localStorage.getItem('bhpVisuals')==='off'){ document.body.classList.add('no-visuals'); g('viz-toggle')?.classList.remove('on'); } }catch(e){}
-window.addEventListener('resize',()=>{ clearTimeout(window._rzT); window._rzT=setTimeout(()=>{ if(ship3d&&lastResult) mountShip3D(lastResult); if(g('tab-registry')?.classList.contains('active')) renderConstellation(); },250); });
-g('tab-inputs')?.addEventListener('input',()=>{ clearTimeout(window._lpT); window._lpT=setTimeout(updateLiftPreview,120); });
-updateLiftPreview();
-// ═══════════════════════════════════════════════════════════
 // C5 $/t COMPARE
 // Concluded hire (% of 5TC or fixed) → implied C5 $/t, across ships.
 // Reuses the TCE engine (lift / voyDays) so the numbers tie to the rest of the tool.
@@ -4844,6 +4847,25 @@ function constTip(i,x,y){
   tip.style.display='block'; const w=g('reg-const').clientWidth;
   tip.style.left=Math.min(x+12,w-240)+'px'; tip.style.top=Math.max(4,y-70)+'px';
 }
+// ═══════════════════════════════════════════════════════════
+// INITIALISATION — runs last, after every function and setting above is defined.
+// Each step is guarded so one failing step can't stop the rest of the page from starting.
+// ═══════════════════════════════════════════════════════════
+(function boot(){
+  const step=(name,fn)=>{ try{ fn(); }catch(e){ console.error('Startup step failed: '+name,e); } };
+  step('visuals setting',()=>{ if(localStorage.getItem('bhpVisuals')==='off'){ document.body.classList.add('no-visuals'); g('viz-toggle')?.classList.remove('on'); } });
+  step('registry',()=>renderRegistry());
+  step('age adjustment',()=>{ calcAgeAdj(); calcAgeFromBuilt(); });   // age from the default year built
+  step('coefficient method',()=>{ const cm=localStorage.getItem('bhpCoefMethod'); if(cm&&g('coef-method')) g('coef-method').value=cm; });
+  step('CP allowance',()=>{ const ps=JSON.parse(localStorage.getItem('bhpPerf')||'null');
+    if(ps){ g('perf-on').checked=!!ps.on; g('perf-kn').value=ps.kn; g('perf-pct').value=ps.pct; } });
+  step('duration bucket',()=>initBucketDisplay());
+  step('FFA grid',()=>initFfaGrid());
+  step('voyage history',()=>renderVoyageHistory());
+  step('resize',()=>window.addEventListener('resize',()=>{ clearTimeout(window._rzT); window._rzT=setTimeout(()=>{
+    if(ship3d&&lastResult) mountShip3D(lastResult); if(g('tab-registry')?.classList.contains('active')) renderConstellation(); },250); }));
+  step('lift preview',()=>{ g('tab-inputs')?.addEventListener('input',()=>{ clearTimeout(window._lpT); window._lpT=setTimeout(updateLiftPreview,120); }); updateLiftPreview(); });
+})();
 </script>
 </body>
 </html>
