@@ -651,6 +651,41 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
   .nav-item { justify-content: center; padding: 10px; }
   .shell { height: calc(100vh - 52px); }
 }
+/* ── Visuals (3D vessel, route ribbon, constellation, header texture) ── */
+.page-header { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221400%22%20height%3D%22120%22%20viewBox%3D%220%200%201400%20120%22%3E%3Cpath%20d%3D%22M1244.0%2C40.0%20L1247.0%2C43.3%20L1249.1%2C46.9%20L1249.8%2C50.5%20L1248.9%2C54.1%20L1246.5%2C57.4%20L1242.6%2C60.3%20L1237.8%2C62.8%20L1232.3%2C64.7%20L1226.5%2C66.2%20L1220.9%2C67.4%20L1215.5%2C68.5%20L1210.3%2C69.6%20L1205.4%2C70.7%20L1200.6%2C71.8%20L1195.7%2C72.9%20L1190.6%2C73.8%20L1185.3%2C74.3%20L1180.0%2C74.6%20L1174.7%2C74.3%20L1169.4%2C73.8%20L1164.3%2C72.9%20L1159.4%2C71.8%20L1154.6%2C70.7%20L1149.7%2C69.6%20L1144.5%2C68.5%20L1139.1%2C67.4%20L1133.5%2C66.2%20L1127.7%2C64.7%20L1122.2%2C62.8%20L1117.4%2C60.3%20L1113.5%2C57.4%20L1111.1%2C54.1%20L1110.2%2C50.5%20L1110.9%2C46.9%20L1113.0%2C43.3%20L1116.0%2C40.0%20L1119.5%2C37.0%20L1123.0%2C34.3%20L1126.1%2C31.9%20L1128.6%2C29.5%20L1130.4%2C27.0%20L1131.8%2C24.3%20L1132.9%2C21.5%20L1134.2%2C18.4%20L1136.0%2C15.3%20L1138.6%2C12.2%20L1142.0%2C9.5%20L1146.3%2C7.2%20L1151.3%2C5.4%20L1156.8%2C4.1%20L1162.5%2C3.3%20L1168.4%2C2.8%20L1174.2%2C2.6%20L1180.0%2C2.6%20L1185.8%2C2.6%20L1191.6%2C2.8%20L1197.5%2C3.3%20L1203.2%2C4.1%20L1208.7%2C5.4%20L1213.7%2C7.2%20L1218.0%2C9.5%20L1221.4%2C12.2%20L1224.0%2C15.3%20L1225.8%2C18.4%20L1227.1%2C21.5%20L1228.2%2C24.3%20L1229.6%2C27.0%20L1231.4%2C29.5%20L1233.9%2C31.9%20L1237.0%2C34.3%20L1240.5%2C37.0%20L1244.0%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%2824%2C80%2C160%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1289.9%2C40.0%20L1294.1%2C45.6%20L1296.6%2C51.6%20L1297.0%2C57.6%20L1294.8%2C63.5%20L1290.0%2C68.8%20L1282.8%2C73.4%20L1273.9%2C77.0%20L1263.9%2C79.6%20L1253.6%2C81.4%20L1243.7%2C82.7%20L1234.5%2C83.8%20L1226.3%2C85.1%20L1218.7%2C86.7%20L1211.5%2C88.7%20L1204.4%2C91.2%20L1196.9%2C93.8%20L1188.7%2C96.2%20L1180.0%2C98.1%20L1170.8%2C99.3%20L1161.3%2C99.6%20L1151.9%2C99.0%20L1142.8%2C97.5%20L1134.0%2C95.4%20L1125.7%2C92.9%20L1117.7%2C90.1%20L1109.8%2C87.1%20L1102.0%2C83.9%20L1094.4%2C80.4%20L1087.3%2C76.5%20L1080.9%2C72.2%20L1075.8%2C67.3%20L1072.4%2C62.0%20L1071.1%2C56.4%20L1071.9%2C50.7%20L1074.6%2C45.2%20L1078.7%2C40.0%20L1083.7%2C35.3%20L1088.6%2C30.9%20L1093.0%2C26.9%20L1096.3%2C22.9%20L1098.6%2C18.6%20L1099.9%2C14.0%20L1100.9%2C8.8%20L1102.1%2C3.2%20L1104.3%2C-2.6%20L1107.9%2C-8.3%20L1113.4%2C-13.5%20L1120.7%2C-17.8%20L1129.4%2C-21.0%20L1139.3%2C-22.9%20L1149.7%2C-23.6%20L1160.2%2C-23.2%20L1170.3%2C-22.2%20L1180.0%2C-20.7%20L1189.2%2C-19.0%20L1198.0%2C-17.4%20L1206.6%2C-15.7%20L1215.0%2C-14.1%20L1223.3%2C-12.2%20L1231.3%2C-10.0%20L1238.8%2C-7.2%20L1245.6%2C-4.0%20L1251.4%2C-0.2%20L1256.2%2C4.0%20L1260.3%2C8.4%20L1263.8%2C12.8%20L1267.2%2C17.1%20L1270.9%2C21.4%20L1275.1%2C25.7%20L1279.9%2C30.1%20L1285.0%2C34.8%20L1289.9%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%2824%2C80%2C160%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1335.4%2C40.0%20L1338.1%2C47.8%20L1339.2%2C55.8%20L1338.0%2C63.8%20L1333.9%2C71.5%20L1326.9%2C78.5%20L1317.1%2C84.5%20L1305.1%2C89.3%20L1291.8%2C92.8%20L1278.2%2C95.2%20L1265.0%2C97.0%20L1252.9%2C98.6%20L1242.1%2C100.5%20L1232.3%2C103.1%20L1223.1%2C106.6%20L1213.8%2C111.0%20L1203.8%2C115.8%20L1192.5%2C120.7%20L1180.0%2C124.9%20L1166.3%2C127.9%20L1152.0%2C129.2%20L1137.7%2C128.8%20L1124.0%2C126.5%20L1111.4%2C122.7%20L1100.2%2C117.7%20L1090.4%2C112.0%20L1081.6%2C106.0%20L1073.7%2C99.8%20L1066.2%2C93.7%20L1059.1%2C87.6%20L1052.4%2C81.4%20L1046.5%2C75.0%20L1041.8%2C68.3%20L1038.7%2C61.3%20L1037.5%2C54.1%20L1038.4%2C47.0%20L1041.0%2C40.0%20L1044.8%2C33.3%20L1049.3%2C27.0%20L1053.6%2C20.9%20L1057.3%2C14.9%20L1060.0%2C8.5%20L1062.1%2C1.7%20L1063.9%2C-5.7%20L1066.3%2C-13.7%20L1070.0%2C-21.9%20L1075.8%2C-29.9%20L1084.1%2C-37.1%20L1094.9%2C-42.9%20L1107.9%2C-47.0%20L1122.4%2C-49.0%20L1137.6%2C-49.0%20L1152.6%2C-47.3%20L1166.9%2C-44.3%20L1180.0%2C-40.7%20L1192.0%2C-37.1%20L1203.1%2C-33.8%20L1213.9%2C-31.2%20L1224.7%2C-29.1%20L1235.9%2C-27.4%20L1247.4%2C-25.7%20L1259.2%2C-23.6%20L1270.8%2C-20.9%20L1281.8%2C-17.3%20L1291.7%2C-12.7%20L1300.3%2C-7.4%20L1307.4%2C-1.4%20L1313.3%2C5.0%20L1318.4%2C11.7%20L1323.1%2C18.4%20L1327.5%2C25.4%20L1331.6%2C32.5%20L1335.4%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%2824%2C80%2C160%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1374.5%2C40.0%20L1373.5%2C49.5%20L1371.6%2C59.0%20L1368.2%2C68.4%20L1362.8%2C77.4%20L1355.1%2C85.9%20L1344.9%2C93.6%20L1332.6%2C100.1%20L1318.6%2C105.4%20L1303.8%2C109.6%20L1289.1%2C113.1%20L1275.0%2C116.3%20L1261.8%2C119.7%20L1249.5%2C123.9%20L1237.6%2C129.0%20L1225.3%2C135.0%20L1211.9%2C141.6%20L1196.8%2C148.2%20L1180.0%2C153.9%20L1161.7%2C157.9%20L1142.5%2C159.6%20L1123.5%2C158.6%20L1105.7%2C154.9%20L1089.9%2C148.7%20L1076.6%2C140.8%20L1065.9%2C131.7%20L1057.4%2C122.2%20L1050.4%2C112.9%20L1044.1%2C104.1%20L1037.8%2C96.0%20L1030.9%2C88.4%20L1023.5%2C81.1%20L1015.9%2C73.6%20L1008.8%2C65.8%20L1002.9%2C57.6%20L998.8%2C48.9%20L996.9%2C40.0%20L997.3%2C31.0%20L999.7%2C22.1%20L1003.4%2C13.4%20L1008.0%2C4.8%20L1012.9%2C-3.8%20L1017.9%2C-12.6%20L1023.3%2C-21.7%20L1029.3%2C-31.1%20L1036.8%2C-40.5%20L1046.3%2C-49.6%20L1058.4%2C-57.7%20L1073.0%2C-64.2%20L1089.9%2C-68.6%20L1108.4%2C-70.6%20L1127.5%2C-70.1%20L1146.3%2C-67.5%20L1163.9%2C-63.4%20L1180.0%2C-58.5%20L1194.6%2C-53.7%20L1208.1%2C-49.6%20L1221.2%2C-46.5%20L1234.8%2C-44.7%20L1249.4%2C-43.8%20L1265.4%2C-43.2%20L1282.5%2C-42.3%20L1300.1%2C-40.5%20L1317.5%2C-37.3%20L1333.4%2C-32.4%20L1347.1%2C-25.8%20L1357.9%2C-17.8%20L1365.7%2C-8.7%20L1370.8%2C0.9%20L1373.5%2C10.8%20L1374.7%2C20.7%20L1375.0%2C30.4%20L1374.5%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%2824%2C80%2C160%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1404.3%2C40.0%20L1398.7%2C50.8%20L1393.7%2C61.2%20L1389.2%2C71.5%20L1384.3%2C81.8%20L1378.5%2C92.1%20L1370.9%2C102.0%20L1361.2%2C111.4%20L1349.2%2C119.9%20L1335.3%2C127.4%20L1320.1%2C133.9%20L1304.2%2C139.8%20L1288.1%2C145.3%20L1271.9%2C150.9%20L1255.6%2C156.8%20L1238.7%2C163.3%20L1220.7%2C169.9%20L1201.2%2C176.3%20L1180.0%2C181.6%20L1157.4%2C185.0%20L1134.3%2C185.9%20L1111.6%2C183.7%20L1090.5%2C178.3%20L1072.2%2C170.0%20L1057.3%2C159.5%20L1045.9%2C147.7%20L1037.4%2C135.6%20L1030.8%2C123.9%20L1024.8%2C113.3%20L1018.1%2C103.8%20L1009.8%2C95.3%20L999.5%2C87.3%20L987.4%2C79.4%20L974.5%2C71.0%20L961.9%2C61.6%20L951.2%2C51.3%20L943.5%2C40.0%20L939.7%2C28.2%20L939.9%2C16.2%20L944.1%2C4.4%20L951.3%2C-6.8%20L960.9%2C-17.5%20L971.9%2C-27.6%20L983.7%2C-37.3%20L996.2%2C-46.8%20L1009.5%2C-55.9%20L1023.9%2C-64.6%20L1039.9%2C-72.6%20L1057.7%2C-79.2%20L1077.2%2C-84.0%20L1098.0%2C-86.7%20L1119.4%2C-87.1%20L1140.7%2C-85.4%20L1161.0%2C-82.0%20L1180.0%2C-77.6%20L1197.6%2C-73.2%20L1214.3%2C-69.4%20L1230.8%2C-66.7%20L1248.1%2C-65.3%20L1267.0%2C-64.9%20L1287.7%2C-64.9%20L1310.2%2C-64.6%20L1333.6%2C-62.9%20L1356.6%2C-59.3%20L1377.8%2C-53.4%20L1395.6%2C-44.9%20L1408.9%2C-34.3%20L1417.1%2C-22.2%20L1420.4%2C-9.2%20L1419.6%2C3.9%20L1415.7%2C16.6%20L1410.2%2C28.7%20L1404.3%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%2824%2C80%2C160%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1427.6%2C40.0%20L1419.0%2C51.8%20L1412.7%2C63.1%20L1408.8%2C74.5%20L1406.5%2C86.4%20L1404.7%2C98.9%20L1401.7%2C112.0%20L1396.3%2C125.2%20L1387.6%2C138.0%20L1375.2%2C149.8%20L1359.3%2C160.2%20L1340.7%2C169.1%20L1320.0%2C176.4%20L1298.1%2C182.5%20L1275.6%2C187.8%20L1252.6%2C192.5%20L1229.2%2C196.8%20L1205.0%2C200.6%20L1180.0%2C203.5%20L1154.4%2C204.9%20L1128.5%2C204.1%20L1103.4%2C200.7%20L1080.0%2C194.5%20L1059.4%2C185.5%20L1042.1%2C174.3%20L1028.4%2C161.8%20L1017.8%2C148.7%20L1009.2%2C136.1%20L1001.1%2C124.4%20L992.0%2C114.1%20L980.6%2C104.8%20L966.3%2C96.1%20L949.4%2C87.2%20L930.8%2C77.6%20L912.3%2C66.6%20L895.9%2C54.0%20L883.6%2C40.0%20L877.0%2C25.1%20L876.9%2C9.9%20L883.3%2C-4.7%20L895.3%2C-18.3%20L911.6%2C-30.4%20L930.6%2C-41.0%20L950.7%2C-50.3%20L970.9%2C-58.7%20L990.5%2C-66.6%20L1009.7%2C-74.2%20L1028.6%2C-81.6%20L1048.0%2C-88.6%20L1068.2%2C-94.8%20L1089.6%2C-99.8%20L1111.8%2C-103.1%20L1134.7%2C-104.5%20L1157.6%2C-104.2%20L1180.0%2C-102.5%20L1201.8%2C-99.9%20L1223.0%2C-97.2%20L1244.2%2C-94.8%20L1266.1%2C-93.1%20L1289.3%2C-91.8%20L1314.1%2C-90.7%20L1340.5%2C-88.9%20L1367.5%2C-85.7%20L1393.9%2C-80.3%20L1417.8%2C-72.2%20L1437.6%2C-61.5%20L1451.7%2C-48.2%20L1459.3%2C-33.3%20L1460.5%2C-17.4%20L1456.2%2C-1.6%20L1448.0%2C13.4%20L1437.8%2C27.3%20L1427.6%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%2824%2C80%2C160%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1453.6%2C40.0%20L1444.8%2C53.0%20L1439.4%2C65.7%20L1437.6%2C78.8%20L1438.6%2C92.9%20L1440.7%2C108.4%20L1441.8%2C125.0%20L1439.9%2C142.4%20L1433.3%2C159.5%20L1421.0%2C175.6%20L1403.0%2C189.5%20L1380.0%2C200.7%20L1353.3%2C208.8%20L1324.3%2C214.1%20L1294.5%2C217.0%20L1264.9%2C218.2%20L1235.9%2C218.3%20L1207.7%2C218.0%20L1180.0%2C217.2%20L1152.6%2C216.0%20L1125.5%2C214.0%20L1098.8%2C210.5%20L1073.1%2C205.2%20L1049.2%2C197.8%20L1027.7%2C188.4%20L1009.0%2C177.4%20L993.0%2C165.4%20L979.0%2C153.0%20L966.0%2C141.0%20L952.4%2C129.6%20L937.3%2C118.8%20L919.7%2C108.3%20L899.9%2C97.3%20L878.7%2C85.4%20L857.8%2C72.0%20L839.6%2C56.8%20L826.4%2C40.0%20L820.0%2C22.3%20L821.8%2C4.5%20L831.8%2C-12.5%20L849.2%2C-27.7%20L872.2%2C-40.7%20L898.6%2C-51.4%20L926.1%2C-60.0%20L952.8%2C-67.2%20L977.5%2C-73.9%20L999.9%2C-80.8%20L1020.3%2C-88.3%20L1039.7%2C-96.7%20L1059.3%2C-105.6%20L1080.0%2C-114.5%20L1102.5%2C-122.6%20L1127.0%2C-129.1%20L1153.0%2C-133.5%20L1180.0%2C-135.6%20L1207.3%2C-135.4%20L1234.4%2C-133.5%20L1261.1%2C-130.3%20L1287.6%2C-126.3%20L1314.2%2C-121.9%20L1341.3%2C-117.1%20L1368.7%2C-111.6%20L1396.1%2C-104.9%20L1422.5%2C-96.4%20L1446.4%2C-85.7%20L1466.2%2C-72.7%20L1480.4%2C-57.6%20L1488.2%2C-40.8%20L1489.3%2C-23.3%20L1484.5%2C-5.9%20L1475.5%2C10.7%20L1464.4%2C26.0%20L1453.6%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%2824%2C80%2C160%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1493.2%2C40.0%20L1487.1%2C55.1%20L1483.6%2C70.1%20L1483.3%2C85.7%20L1485.4%2C102.5%20L1488.3%2C120.9%20L1490.0%2C140.7%20L1488.0%2C161.3%20L1480.3%2C181.7%20L1465.5%2C200.6%20L1443.6%2C216.7%20L1415.2%2C228.9%20L1382.0%2C236.8%20L1346.0%2C240.3%20L1309.5%2C240.1%20L1274.0%2C237.3%20L1240.5%2C233.1%20L1209.3%2C228.6%20L1180.0%2C224.8%20L1151.7%2C221.9%20L1123.6%2C219.8%20L1095.2%2C218.0%20L1066.4%2C215.6%20L1037.5%2C211.9%20L1009.4%2C206.2%20L982.8%2C198.4%20L958.4%2C188.5%20L936.5%2C177.0%20L916.8%2C164.3%20L898.5%2C150.9%20L880.7%2C137.2%20L862.7%2C123.2%20L844.2%2C108.8%20L825.5%2C93.4%20L807.8%2C76.9%20L792.9%2C59.1%20L782.8%2C40.0%20L779.4%2C20.3%20L784.0%2C0.7%20L797.1%2C-17.7%20L817.8%2C-34.2%20L844.5%2C-48.0%20L874.8%2C-59.1%20L906.1%2C-67.9%20L936.1%2C-75.1%20L963.2%2C-81.9%20L986.9%2C-89.4%20L1007.7%2C-98.4%20L1026.8%2C-109.3%20L1045.8%2C-121.9%20L1066.5%2C-135.4%20L1090.1%2C-148.7%20L1117.2%2C-160.5%20L1147.4%2C-169.5%20L1180.0%2C-174.8%20L1213.6%2C-176.2%20L1247.0%2C-173.7%20L1279.1%2C-168.0%20L1309.4%2C-159.9%20L1337.7%2C-150.3%20L1364.6%2C-139.8%20L1390.3%2C-128.9%20L1415.1%2C-117.6%20L1438.8%2C-105.6%20L1460.9%2C-92.6%20L1480.4%2C-78.3%20L1495.9%2C-62.6%20L1506.6%2C-45.7%20L1511.7%2C-27.9%20L1511.7%2C-10.0%20L1507.4%2C7.5%20L1500.6%2C24.2%20L1493.2%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%2824%2C80%2C160%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1553.1%2C40.0%20L1550.4%2C58.2%20L1547.5%2C76.5%20L1545.4%2C95.1%20L1543.9%2C114.5%20L1542.3%2C135.0%20L1539.0%2C156.6%20L1531.9%2C178.6%20L1519.2%2C200.1%20L1499.7%2C219.8%20L1472.9%2C236.4%20L1439.7%2C248.6%20L1401.6%2C255.9%20L1360.8%2C258.1%20L1319.7%2C256.0%20L1280.4%2C250.8%20L1244.0%2C244.1%20L1210.7%2C237.6%20L1180.0%2C232.5%20L1150.5%2C229.7%20L1120.7%2C229.1%20L1089.5%2C230.1%20L1056.0%2C231.6%20L1020.6%2C232.3%20L984.2%2C230.8%20L948.2%2C226.2%20L914.3%2C218.1%20L884.0%2C206.5%20L858.0%2C192.0%20L836.5%2C175.3%20L819.0%2C157.3%20L804.5%2C138.5%20L792.1%2C119.4%20L781.1%2C100.1%20L771.5%2C80.5%20L763.9%2C60.5%20L759.5%2C40.0%20L759.8%2C19.3%20L766.0%2C-1.1%20L778.8%2C-20.5%20L798.2%2C-38.2%20L823.1%2C-53.6%20L851.7%2C-66.6%20L881.8%2C-77.5%20L911.3%2C-86.8%20L938.5%2C-95.8%20L962.8%2C-105.6%20L984.5%2C-117.1%20L1004.8%2C-130.7%20L1025.4%2C-146.5%20L1048.3%2C-163.5%20L1075.0%2C-180.4%20L1106.2%2C-195.5%20L1141.6%2C-207.1%20L1180.0%2C-213.9%20L1219.7%2C-215.0%20L1258.5%2C-210.6%20L1294.9%2C-201.1%20L1327.5%2C-187.9%20L1356.0%2C-172.3%20L1381.0%2C-155.8%20L1403.4%2C-139.5%20L1424.4%2C-123.9%20L1445.1%2C-109.1%20L1465.9%2C-95.0%20L1486.6%2C-80.7%20L1506.2%2C-65.9%20L1523.7%2C-50.2%20L1537.8%2C-33.3%20L1547.7%2C-15.4%20L1553.1%2C3.0%20L1554.5%2C21.6%20L1553.1%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%2824%2C80%2C160%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right top; }
+[data-theme="dark"] .page-header { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221400%22%20height%3D%22120%22%20viewBox%3D%220%200%201400%20120%22%3E%3Cpath%20d%3D%22M1244.0%2C40.0%20L1247.0%2C43.3%20L1249.1%2C46.9%20L1249.8%2C50.5%20L1248.9%2C54.1%20L1246.5%2C57.4%20L1242.6%2C60.3%20L1237.8%2C62.8%20L1232.3%2C64.7%20L1226.5%2C66.2%20L1220.9%2C67.4%20L1215.5%2C68.5%20L1210.3%2C69.6%20L1205.4%2C70.7%20L1200.6%2C71.8%20L1195.7%2C72.9%20L1190.6%2C73.8%20L1185.3%2C74.3%20L1180.0%2C74.6%20L1174.7%2C74.3%20L1169.4%2C73.8%20L1164.3%2C72.9%20L1159.4%2C71.8%20L1154.6%2C70.7%20L1149.7%2C69.6%20L1144.5%2C68.5%20L1139.1%2C67.4%20L1133.5%2C66.2%20L1127.7%2C64.7%20L1122.2%2C62.8%20L1117.4%2C60.3%20L1113.5%2C57.4%20L1111.1%2C54.1%20L1110.2%2C50.5%20L1110.9%2C46.9%20L1113.0%2C43.3%20L1116.0%2C40.0%20L1119.5%2C37.0%20L1123.0%2C34.3%20L1126.1%2C31.9%20L1128.6%2C29.5%20L1130.4%2C27.0%20L1131.8%2C24.3%20L1132.9%2C21.5%20L1134.2%2C18.4%20L1136.0%2C15.3%20L1138.6%2C12.2%20L1142.0%2C9.5%20L1146.3%2C7.2%20L1151.3%2C5.4%20L1156.8%2C4.1%20L1162.5%2C3.3%20L1168.4%2C2.8%20L1174.2%2C2.6%20L1180.0%2C2.6%20L1185.8%2C2.6%20L1191.6%2C2.8%20L1197.5%2C3.3%20L1203.2%2C4.1%20L1208.7%2C5.4%20L1213.7%2C7.2%20L1218.0%2C9.5%20L1221.4%2C12.2%20L1224.0%2C15.3%20L1225.8%2C18.4%20L1227.1%2C21.5%20L1228.2%2C24.3%20L1229.6%2C27.0%20L1231.4%2C29.5%20L1233.9%2C31.9%20L1237.0%2C34.3%20L1240.5%2C37.0%20L1244.0%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%28120%2C170%2C245%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1289.9%2C40.0%20L1294.1%2C45.6%20L1296.6%2C51.6%20L1297.0%2C57.6%20L1294.8%2C63.5%20L1290.0%2C68.8%20L1282.8%2C73.4%20L1273.9%2C77.0%20L1263.9%2C79.6%20L1253.6%2C81.4%20L1243.7%2C82.7%20L1234.5%2C83.8%20L1226.3%2C85.1%20L1218.7%2C86.7%20L1211.5%2C88.7%20L1204.4%2C91.2%20L1196.9%2C93.8%20L1188.7%2C96.2%20L1180.0%2C98.1%20L1170.8%2C99.3%20L1161.3%2C99.6%20L1151.9%2C99.0%20L1142.8%2C97.5%20L1134.0%2C95.4%20L1125.7%2C92.9%20L1117.7%2C90.1%20L1109.8%2C87.1%20L1102.0%2C83.9%20L1094.4%2C80.4%20L1087.3%2C76.5%20L1080.9%2C72.2%20L1075.8%2C67.3%20L1072.4%2C62.0%20L1071.1%2C56.4%20L1071.9%2C50.7%20L1074.6%2C45.2%20L1078.7%2C40.0%20L1083.7%2C35.3%20L1088.6%2C30.9%20L1093.0%2C26.9%20L1096.3%2C22.9%20L1098.6%2C18.6%20L1099.9%2C14.0%20L1100.9%2C8.8%20L1102.1%2C3.2%20L1104.3%2C-2.6%20L1107.9%2C-8.3%20L1113.4%2C-13.5%20L1120.7%2C-17.8%20L1129.4%2C-21.0%20L1139.3%2C-22.9%20L1149.7%2C-23.6%20L1160.2%2C-23.2%20L1170.3%2C-22.2%20L1180.0%2C-20.7%20L1189.2%2C-19.0%20L1198.0%2C-17.4%20L1206.6%2C-15.7%20L1215.0%2C-14.1%20L1223.3%2C-12.2%20L1231.3%2C-10.0%20L1238.8%2C-7.2%20L1245.6%2C-4.0%20L1251.4%2C-0.2%20L1256.2%2C4.0%20L1260.3%2C8.4%20L1263.8%2C12.8%20L1267.2%2C17.1%20L1270.9%2C21.4%20L1275.1%2C25.7%20L1279.9%2C30.1%20L1285.0%2C34.8%20L1289.9%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%28120%2C170%2C245%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1335.4%2C40.0%20L1338.1%2C47.8%20L1339.2%2C55.8%20L1338.0%2C63.8%20L1333.9%2C71.5%20L1326.9%2C78.5%20L1317.1%2C84.5%20L1305.1%2C89.3%20L1291.8%2C92.8%20L1278.2%2C95.2%20L1265.0%2C97.0%20L1252.9%2C98.6%20L1242.1%2C100.5%20L1232.3%2C103.1%20L1223.1%2C106.6%20L1213.8%2C111.0%20L1203.8%2C115.8%20L1192.5%2C120.7%20L1180.0%2C124.9%20L1166.3%2C127.9%20L1152.0%2C129.2%20L1137.7%2C128.8%20L1124.0%2C126.5%20L1111.4%2C122.7%20L1100.2%2C117.7%20L1090.4%2C112.0%20L1081.6%2C106.0%20L1073.7%2C99.8%20L1066.2%2C93.7%20L1059.1%2C87.6%20L1052.4%2C81.4%20L1046.5%2C75.0%20L1041.8%2C68.3%20L1038.7%2C61.3%20L1037.5%2C54.1%20L1038.4%2C47.0%20L1041.0%2C40.0%20L1044.8%2C33.3%20L1049.3%2C27.0%20L1053.6%2C20.9%20L1057.3%2C14.9%20L1060.0%2C8.5%20L1062.1%2C1.7%20L1063.9%2C-5.7%20L1066.3%2C-13.7%20L1070.0%2C-21.9%20L1075.8%2C-29.9%20L1084.1%2C-37.1%20L1094.9%2C-42.9%20L1107.9%2C-47.0%20L1122.4%2C-49.0%20L1137.6%2C-49.0%20L1152.6%2C-47.3%20L1166.9%2C-44.3%20L1180.0%2C-40.7%20L1192.0%2C-37.1%20L1203.1%2C-33.8%20L1213.9%2C-31.2%20L1224.7%2C-29.1%20L1235.9%2C-27.4%20L1247.4%2C-25.7%20L1259.2%2C-23.6%20L1270.8%2C-20.9%20L1281.8%2C-17.3%20L1291.7%2C-12.7%20L1300.3%2C-7.4%20L1307.4%2C-1.4%20L1313.3%2C5.0%20L1318.4%2C11.7%20L1323.1%2C18.4%20L1327.5%2C25.4%20L1331.6%2C32.5%20L1335.4%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%28120%2C170%2C245%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1374.5%2C40.0%20L1373.5%2C49.5%20L1371.6%2C59.0%20L1368.2%2C68.4%20L1362.8%2C77.4%20L1355.1%2C85.9%20L1344.9%2C93.6%20L1332.6%2C100.1%20L1318.6%2C105.4%20L1303.8%2C109.6%20L1289.1%2C113.1%20L1275.0%2C116.3%20L1261.8%2C119.7%20L1249.5%2C123.9%20L1237.6%2C129.0%20L1225.3%2C135.0%20L1211.9%2C141.6%20L1196.8%2C148.2%20L1180.0%2C153.9%20L1161.7%2C157.9%20L1142.5%2C159.6%20L1123.5%2C158.6%20L1105.7%2C154.9%20L1089.9%2C148.7%20L1076.6%2C140.8%20L1065.9%2C131.7%20L1057.4%2C122.2%20L1050.4%2C112.9%20L1044.1%2C104.1%20L1037.8%2C96.0%20L1030.9%2C88.4%20L1023.5%2C81.1%20L1015.9%2C73.6%20L1008.8%2C65.8%20L1002.9%2C57.6%20L998.8%2C48.9%20L996.9%2C40.0%20L997.3%2C31.0%20L999.7%2C22.1%20L1003.4%2C13.4%20L1008.0%2C4.8%20L1012.9%2C-3.8%20L1017.9%2C-12.6%20L1023.3%2C-21.7%20L1029.3%2C-31.1%20L1036.8%2C-40.5%20L1046.3%2C-49.6%20L1058.4%2C-57.7%20L1073.0%2C-64.2%20L1089.9%2C-68.6%20L1108.4%2C-70.6%20L1127.5%2C-70.1%20L1146.3%2C-67.5%20L1163.9%2C-63.4%20L1180.0%2C-58.5%20L1194.6%2C-53.7%20L1208.1%2C-49.6%20L1221.2%2C-46.5%20L1234.8%2C-44.7%20L1249.4%2C-43.8%20L1265.4%2C-43.2%20L1282.5%2C-42.3%20L1300.1%2C-40.5%20L1317.5%2C-37.3%20L1333.4%2C-32.4%20L1347.1%2C-25.8%20L1357.9%2C-17.8%20L1365.7%2C-8.7%20L1370.8%2C0.9%20L1373.5%2C10.8%20L1374.7%2C20.7%20L1375.0%2C30.4%20L1374.5%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%28120%2C170%2C245%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1404.3%2C40.0%20L1398.7%2C50.8%20L1393.7%2C61.2%20L1389.2%2C71.5%20L1384.3%2C81.8%20L1378.5%2C92.1%20L1370.9%2C102.0%20L1361.2%2C111.4%20L1349.2%2C119.9%20L1335.3%2C127.4%20L1320.1%2C133.9%20L1304.2%2C139.8%20L1288.1%2C145.3%20L1271.9%2C150.9%20L1255.6%2C156.8%20L1238.7%2C163.3%20L1220.7%2C169.9%20L1201.2%2C176.3%20L1180.0%2C181.6%20L1157.4%2C185.0%20L1134.3%2C185.9%20L1111.6%2C183.7%20L1090.5%2C178.3%20L1072.2%2C170.0%20L1057.3%2C159.5%20L1045.9%2C147.7%20L1037.4%2C135.6%20L1030.8%2C123.9%20L1024.8%2C113.3%20L1018.1%2C103.8%20L1009.8%2C95.3%20L999.5%2C87.3%20L987.4%2C79.4%20L974.5%2C71.0%20L961.9%2C61.6%20L951.2%2C51.3%20L943.5%2C40.0%20L939.7%2C28.2%20L939.9%2C16.2%20L944.1%2C4.4%20L951.3%2C-6.8%20L960.9%2C-17.5%20L971.9%2C-27.6%20L983.7%2C-37.3%20L996.2%2C-46.8%20L1009.5%2C-55.9%20L1023.9%2C-64.6%20L1039.9%2C-72.6%20L1057.7%2C-79.2%20L1077.2%2C-84.0%20L1098.0%2C-86.7%20L1119.4%2C-87.1%20L1140.7%2C-85.4%20L1161.0%2C-82.0%20L1180.0%2C-77.6%20L1197.6%2C-73.2%20L1214.3%2C-69.4%20L1230.8%2C-66.7%20L1248.1%2C-65.3%20L1267.0%2C-64.9%20L1287.7%2C-64.9%20L1310.2%2C-64.6%20L1333.6%2C-62.9%20L1356.6%2C-59.3%20L1377.8%2C-53.4%20L1395.6%2C-44.9%20L1408.9%2C-34.3%20L1417.1%2C-22.2%20L1420.4%2C-9.2%20L1419.6%2C3.9%20L1415.7%2C16.6%20L1410.2%2C28.7%20L1404.3%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%28120%2C170%2C245%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1427.6%2C40.0%20L1419.0%2C51.8%20L1412.7%2C63.1%20L1408.8%2C74.5%20L1406.5%2C86.4%20L1404.7%2C98.9%20L1401.7%2C112.0%20L1396.3%2C125.2%20L1387.6%2C138.0%20L1375.2%2C149.8%20L1359.3%2C160.2%20L1340.7%2C169.1%20L1320.0%2C176.4%20L1298.1%2C182.5%20L1275.6%2C187.8%20L1252.6%2C192.5%20L1229.2%2C196.8%20L1205.0%2C200.6%20L1180.0%2C203.5%20L1154.4%2C204.9%20L1128.5%2C204.1%20L1103.4%2C200.7%20L1080.0%2C194.5%20L1059.4%2C185.5%20L1042.1%2C174.3%20L1028.4%2C161.8%20L1017.8%2C148.7%20L1009.2%2C136.1%20L1001.1%2C124.4%20L992.0%2C114.1%20L980.6%2C104.8%20L966.3%2C96.1%20L949.4%2C87.2%20L930.8%2C77.6%20L912.3%2C66.6%20L895.9%2C54.0%20L883.6%2C40.0%20L877.0%2C25.1%20L876.9%2C9.9%20L883.3%2C-4.7%20L895.3%2C-18.3%20L911.6%2C-30.4%20L930.6%2C-41.0%20L950.7%2C-50.3%20L970.9%2C-58.7%20L990.5%2C-66.6%20L1009.7%2C-74.2%20L1028.6%2C-81.6%20L1048.0%2C-88.6%20L1068.2%2C-94.8%20L1089.6%2C-99.8%20L1111.8%2C-103.1%20L1134.7%2C-104.5%20L1157.6%2C-104.2%20L1180.0%2C-102.5%20L1201.8%2C-99.9%20L1223.0%2C-97.2%20L1244.2%2C-94.8%20L1266.1%2C-93.1%20L1289.3%2C-91.8%20L1314.1%2C-90.7%20L1340.5%2C-88.9%20L1367.5%2C-85.7%20L1393.9%2C-80.3%20L1417.8%2C-72.2%20L1437.6%2C-61.5%20L1451.7%2C-48.2%20L1459.3%2C-33.3%20L1460.5%2C-17.4%20L1456.2%2C-1.6%20L1448.0%2C13.4%20L1437.8%2C27.3%20L1427.6%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%28120%2C170%2C245%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1453.6%2C40.0%20L1444.8%2C53.0%20L1439.4%2C65.7%20L1437.6%2C78.8%20L1438.6%2C92.9%20L1440.7%2C108.4%20L1441.8%2C125.0%20L1439.9%2C142.4%20L1433.3%2C159.5%20L1421.0%2C175.6%20L1403.0%2C189.5%20L1380.0%2C200.7%20L1353.3%2C208.8%20L1324.3%2C214.1%20L1294.5%2C217.0%20L1264.9%2C218.2%20L1235.9%2C218.3%20L1207.7%2C218.0%20L1180.0%2C217.2%20L1152.6%2C216.0%20L1125.5%2C214.0%20L1098.8%2C210.5%20L1073.1%2C205.2%20L1049.2%2C197.8%20L1027.7%2C188.4%20L1009.0%2C177.4%20L993.0%2C165.4%20L979.0%2C153.0%20L966.0%2C141.0%20L952.4%2C129.6%20L937.3%2C118.8%20L919.7%2C108.3%20L899.9%2C97.3%20L878.7%2C85.4%20L857.8%2C72.0%20L839.6%2C56.8%20L826.4%2C40.0%20L820.0%2C22.3%20L821.8%2C4.5%20L831.8%2C-12.5%20L849.2%2C-27.7%20L872.2%2C-40.7%20L898.6%2C-51.4%20L926.1%2C-60.0%20L952.8%2C-67.2%20L977.5%2C-73.9%20L999.9%2C-80.8%20L1020.3%2C-88.3%20L1039.7%2C-96.7%20L1059.3%2C-105.6%20L1080.0%2C-114.5%20L1102.5%2C-122.6%20L1127.0%2C-129.1%20L1153.0%2C-133.5%20L1180.0%2C-135.6%20L1207.3%2C-135.4%20L1234.4%2C-133.5%20L1261.1%2C-130.3%20L1287.6%2C-126.3%20L1314.2%2C-121.9%20L1341.3%2C-117.1%20L1368.7%2C-111.6%20L1396.1%2C-104.9%20L1422.5%2C-96.4%20L1446.4%2C-85.7%20L1466.2%2C-72.7%20L1480.4%2C-57.6%20L1488.2%2C-40.8%20L1489.3%2C-23.3%20L1484.5%2C-5.9%20L1475.5%2C10.7%20L1464.4%2C26.0%20L1453.6%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%28120%2C170%2C245%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1493.2%2C40.0%20L1487.1%2C55.1%20L1483.6%2C70.1%20L1483.3%2C85.7%20L1485.4%2C102.5%20L1488.3%2C120.9%20L1490.0%2C140.7%20L1488.0%2C161.3%20L1480.3%2C181.7%20L1465.5%2C200.6%20L1443.6%2C216.7%20L1415.2%2C228.9%20L1382.0%2C236.8%20L1346.0%2C240.3%20L1309.5%2C240.1%20L1274.0%2C237.3%20L1240.5%2C233.1%20L1209.3%2C228.6%20L1180.0%2C224.8%20L1151.7%2C221.9%20L1123.6%2C219.8%20L1095.2%2C218.0%20L1066.4%2C215.6%20L1037.5%2C211.9%20L1009.4%2C206.2%20L982.8%2C198.4%20L958.4%2C188.5%20L936.5%2C177.0%20L916.8%2C164.3%20L898.5%2C150.9%20L880.7%2C137.2%20L862.7%2C123.2%20L844.2%2C108.8%20L825.5%2C93.4%20L807.8%2C76.9%20L792.9%2C59.1%20L782.8%2C40.0%20L779.4%2C20.3%20L784.0%2C0.7%20L797.1%2C-17.7%20L817.8%2C-34.2%20L844.5%2C-48.0%20L874.8%2C-59.1%20L906.1%2C-67.9%20L936.1%2C-75.1%20L963.2%2C-81.9%20L986.9%2C-89.4%20L1007.7%2C-98.4%20L1026.8%2C-109.3%20L1045.8%2C-121.9%20L1066.5%2C-135.4%20L1090.1%2C-148.7%20L1117.2%2C-160.5%20L1147.4%2C-169.5%20L1180.0%2C-174.8%20L1213.6%2C-176.2%20L1247.0%2C-173.7%20L1279.1%2C-168.0%20L1309.4%2C-159.9%20L1337.7%2C-150.3%20L1364.6%2C-139.8%20L1390.3%2C-128.9%20L1415.1%2C-117.6%20L1438.8%2C-105.6%20L1460.9%2C-92.6%20L1480.4%2C-78.3%20L1495.9%2C-62.6%20L1506.6%2C-45.7%20L1511.7%2C-27.9%20L1511.7%2C-10.0%20L1507.4%2C7.5%20L1500.6%2C24.2%20L1493.2%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%28120%2C170%2C245%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3Cpath%20d%3D%22M1553.1%2C40.0%20L1550.4%2C58.2%20L1547.5%2C76.5%20L1545.4%2C95.1%20L1543.9%2C114.5%20L1542.3%2C135.0%20L1539.0%2C156.6%20L1531.9%2C178.6%20L1519.2%2C200.1%20L1499.7%2C219.8%20L1472.9%2C236.4%20L1439.7%2C248.6%20L1401.6%2C255.9%20L1360.8%2C258.1%20L1319.7%2C256.0%20L1280.4%2C250.8%20L1244.0%2C244.1%20L1210.7%2C237.6%20L1180.0%2C232.5%20L1150.5%2C229.7%20L1120.7%2C229.1%20L1089.5%2C230.1%20L1056.0%2C231.6%20L1020.6%2C232.3%20L984.2%2C230.8%20L948.2%2C226.2%20L914.3%2C218.1%20L884.0%2C206.5%20L858.0%2C192.0%20L836.5%2C175.3%20L819.0%2C157.3%20L804.5%2C138.5%20L792.1%2C119.4%20L781.1%2C100.1%20L771.5%2C80.5%20L763.9%2C60.5%20L759.5%2C40.0%20L759.8%2C19.3%20L766.0%2C-1.1%20L778.8%2C-20.5%20L798.2%2C-38.2%20L823.1%2C-53.6%20L851.7%2C-66.6%20L881.8%2C-77.5%20L911.3%2C-86.8%20L938.5%2C-95.8%20L962.8%2C-105.6%20L984.5%2C-117.1%20L1004.8%2C-130.7%20L1025.4%2C-146.5%20L1048.3%2C-163.5%20L1075.0%2C-180.4%20L1106.2%2C-195.5%20L1141.6%2C-207.1%20L1180.0%2C-213.9%20L1219.7%2C-215.0%20L1258.5%2C-210.6%20L1294.9%2C-201.1%20L1327.5%2C-187.9%20L1356.0%2C-172.3%20L1381.0%2C-155.8%20L1403.4%2C-139.5%20L1424.4%2C-123.9%20L1445.1%2C-109.1%20L1465.9%2C-95.0%20L1486.6%2C-80.7%20L1506.2%2C-65.9%20L1523.7%2C-50.2%20L1537.8%2C-33.3%20L1547.7%2C-15.4%20L1553.1%2C3.0%20L1554.5%2C21.6%20L1553.1%2C40.0Z%22%20fill%3D%22none%22%20stroke%3D%22rgba%28120%2C170%2C245%2C0.10%29%22%20stroke-width%3D%221%22/%3E%3C/svg%3E"); }
+body.no-visuals .page-header { background-image:none; }
+body.no-visuals .viz, body.no-visuals #ship3d-card { display:none !important; }
+.viz-toggle { font-size:11px; font-weight:600; font-family:var(--sans); color:var(--text3); border:1px solid var(--border-med); border-radius:100px; padding:3px 10px; cursor:pointer; background:var(--surface); }
+.viz-toggle.on { color:var(--accent); border-color:var(--accent); }
+#ship3d-card .card-body { padding:0; position:relative; }
+#ship3d { width:100%; height:230px; position:relative; }
+#ship3d canvas { display:block; width:100% !important; height:100% !important; }
+.ship3d-legend { display:flex; flex-wrap:wrap; gap:4px 14px; padding:8px 14px 10px; border-top:1px solid var(--border); font-size:10.5px; color:var(--text2); font-family:var(--mono); }
+.ship3d-legend i { display:inline-block; width:12px; height:2px; vertical-align:middle; margin-right:5px; }
+.ship3d-legend .lg-wl { background:var(--accent); } .ship3d-legend .lg-ssw { background:var(--amber); }
+.ship3d-legend .lg-cargo { background:var(--accent); opacity:.45; height:8px; } .ship3d-legend .lg-wake { background:var(--blue); }
+.ship3d-hint { position:absolute; right:12px; top:8px; font-size:10px; color:var(--text3); font-family:var(--mono); pointer-events:none; }
+.rr { margin:2px 0 10px; }
+.rr-map { width:100%; height:auto; display:block; margin-bottom:6px; }
+.rr-port { font-size:9.5px; fill:var(--text2); font-family:var(--sans); font-weight:600; }
+.rr-leg { font-size:9px; font-family:var(--mono); }
+.rr-bar, .rr-mini { display:flex; gap:2px; height:8px; border-radius:4px; overflow:hidden; }
+.rr-bar span, .rr-mini span { display:block; height:100%; }
+.rr-mini { height:5px; margin-top:3px; min-width:70px; }
+.rr-keys { display:flex; flex-wrap:wrap; gap:3px 12px; margin-top:6px; font-size:10.5px; color:var(--text2); }
+.rr-keys i { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+.rr-keys b { font-family:var(--mono); font-weight:600; color:var(--text); }
+.rr-tot { margin-left:auto; }
+#reg-const { position:relative; }
+.const-svg .c-ax { font-size:10px; fill:var(--text3); font-family:var(--mono); }
+.const-svg .c-name { font-size:10px; fill:var(--text2); font-family:var(--sans); font-weight:600; }
+.const-svg .cstar:hover circle:last-of-type { stroke:var(--text); }
+.const-tip { display:none; position:absolute; z-index:5; width:230px; padding:8px 10px; background:var(--surface); border:1px solid var(--border-med); border-radius:var(--radius-sm); box-shadow:var(--shadow-lg); font-size:11px; line-height:1.6; color:var(--text2); pointer-events:none; }
+.twinkle { animation:twinkle 5s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity:.35; } 50% { opacity:.12; } }
+@media (prefers-reduced-motion: reduce) { .twinkle { animation:none; } }
+@media print { #ship3d-card, .viz, .viz-toggle { display:none !important; } .page-header { background-image:none !important; } }
 /* ── Registry loaded note ── */
 .reg-note { margin:12px 22px 0; padding:9px 14px; background:var(--accent-light); border:1px solid var(--accent); border-radius:var(--radius-sm); font-size:12px; color:var(--text2); display:flex; justify-content:space-between; align-items:flex-start; gap:12px; line-height:1.6; }
 /* ── Lift reconciliation ── */
@@ -751,6 +786,7 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
   </div>
   <div class="topbar-right">
     <span class="org-label">BHP Freight Trading</span>
+    <span id="viz-toggle" class="viz-toggle on" onclick="setVisuals(!vizOn())" title="Visuals on — click to turn off">◈ Visuals</span>
     <div class="theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode">
       <span id="theme-icon">☀</span>
     </div>
@@ -1142,7 +1178,13 @@ input[readonly] { background: var(--surface2); color: var(--text3); cursor: defa
         </div>
         <div id="reg-compare-body" style="overflow-x:auto"></div>
       </div>
-      <div id="reg-chart-wrap" style="display:none;margin:0 22px 14px" class="card">
+      <div id="reg-const-wrap" style="display:none;margin:0 22px 14px" class="card">
+        <div class="card-header"><span class="card-title"><span class="dot"></span>Fleet constellation</span>
+          <span style="display:flex;gap:8px;align-items:center"><span style="font-size:10.5px;color:var(--text3)"><span style="color:var(--accent)">●</span> scrubber <span style="color:var(--blue);margin-left:6px">●</span> non-scrubber · size = DWT · click a star to load it</span>
+          <span class="cc-seg" id="const-x"></span><span class="cc-seg" id="const-y"></span></span></div>
+        <div class="card-body" style="padding:6px 10px" id="reg-const"></div>
+      </div>
+      <div id="reg-chart-wrap" style="display:none;margin:0 22px 14px" class="card reg-chart-old">
         <div class="card-header"><span class="card-title"><span class="dot"></span>Coefficient vs BCI 180 — All Vessels</span></div>
         <div class="card-body" id="reg-chart" style="height:90px;display:flex;align-items:flex-end;gap:4px;padding-bottom:0"></div>
       </div>
@@ -1500,6 +1542,7 @@ function toggleTheme(){
   const icon = document.getElementById('theme-icon');
   if(icon) icon.textContent = isDark?'☀':'☾';
   localStorage.setItem('bhpTheme', isDark?'light':'dark');
+  if(typeof ship3d!=='undefined'&&ship3d&&lastResult) mountShip3D(lastResult);
 }
 const saved = localStorage.getItem('bhpTheme');
 if(saved==='dark'){
@@ -1517,6 +1560,7 @@ setInterval(()=>{ document.getElementById('clock').textContent = new Date().toUT
 // NAV
 // ═══════════════════════════════════════════════════════════
 const TABS = ['inputs','results','scrubber','routes','c5cost','registry','benchmark','apiguide','history','safety'];
+let ship3dPending=false;
 function switchTab(id){
   if(id==='routes') initRouteCompare();
   if(id==='c5cost') initC5Cost();
@@ -1524,6 +1568,9 @@ function switchTab(id){
     document.getElementById('tab-'+t)?.classList.toggle('active',t===id);
     document.getElementById('nav-'+t)?.classList.toggle('active',t===id);
   });
+  // The 3D view needs the Results tab visible to size itself
+  if(id==='results'&&lastResult&&(ship3dPending||!ship3d)){ ship3dPending=false; setTimeout(()=>mountShip3D(lastResult),30); }
+  if(id==='registry') setTimeout(()=>{ if(typeof renderConstellation==='function') renderConstellation(); },0);
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -2040,6 +2087,7 @@ function _runEvaluation(){
     date:new Date().toISOString()};
 
   renderResults(lastResult);
+  ship3dPending=true; if(g('tab-results')?.classList.contains('active')) setTimeout(()=>{ ship3dPending=false; mountShip3D(lastResult); },30);
   renderScrubber(lastResult);
   g('res-sub').innerHTML=`${ccEsc(v.name)} · ${v.dwt.toLocaleString()} DWT · ${routeLabel} · evaluated ${new Date().toLocaleDateString()}${perf.on?`<span class="perf-badge">CP allowance −${perf.kn} kn / +${perf.pct}% applied</span>`:''}`;
 
@@ -2515,10 +2563,17 @@ function renderResults(r){
         </div>
       </div>
 
+      <!-- 3D vessel at load draft -->
+      <div class="card" id="ship3d-card" style="margin-bottom:12px">
+        <div class="card-header"><span class="card-title"><span class="dot"></span><span id="ship3d-title">Vessel at load draft</span></span></div>
+        <div class="card-body"><div id="ship3d"><span class="ship3d-hint">drag to turn</span></div><div class="ship3d-legend" id="ship3d-legend"></div></div>
+      </div>
+
       <!-- Voyage summary -->
       <div class="card">
         <div class="card-header"><span class="card-title"><span class="dot"></span>Voyage Summary — Mid-Point</span></div>
         <div class="card-body" style="padding:10px 14px">
+          ${routeRibbonHtml(r)}
           <div class="cmp-row"><span class="lbl">Loadable cargo</span><span class="val">${fmt(r.ref.lift)} mt</span></div>
           ${liftRecHtml}
           <div class="cmp-row"><span class="lbl">Ballast / laden / port${days.wait>0?' / waiting':''}</span><span class="val">${days.sb.toFixed(1)} / ${days.sl.toFixed(1)} / ${(days.ld+days.dd).toFixed(1)}${days.wait>0?' / '+days.wait.toFixed(1):''} days</span></div>
@@ -3788,6 +3843,7 @@ function renderRegistry(resetSel=true){
   const chartWrap=g('reg-chart-wrap'); if(chartWrap) chartWrap.style.display=has?'block':'none';
 
   if(!has){
+    if(g('reg-const-wrap')) g('reg-const-wrap').style.display='none';
     g('registry-table-wrap').innerHTML=`
       <div style="padding:48px;text-align:center;color:var(--text3)">
         <p style="font-family:var(--display);font-size:15px;font-weight:600;color:var(--text2);margin-bottom:6px">No vessels saved yet</p>
@@ -3880,6 +3936,8 @@ function renderRegistry(resetSel=true){
   });
   const chartEl=g('reg-chart');
   if(chartEl) chartEl.innerHTML=chart;
+  if(chartWrap) chartWrap.style.display='none';   // superseded by the fleet constellation
+  renderConstellation();
 
   updateRegSelUI();
 }
@@ -4190,6 +4248,8 @@ try{ const ps=JSON.parse(localStorage.getItem('bhpPerf')||'null');
 initBucketDisplay();
 initFfaGrid();
 renderVoyageHistory();
+try{ if(localStorage.getItem('bhpVisuals')==='off'){ document.body.classList.add('no-visuals'); g('viz-toggle')?.classList.remove('on'); } }catch(e){}
+window.addEventListener('resize',()=>{ clearTimeout(window._rzT); window._rzT=setTimeout(()=>{ if(ship3d&&lastResult) mountShip3D(lastResult); if(g('tab-registry')?.classList.contains('active')) renderConstellation(); },250); });
 g('tab-inputs')?.addEventListener('input',()=>{ clearTimeout(window._lpT); window._lpT=setTimeout(updateLiftPreview,120); });
 updateLiftPreview();
 // ═══════════════════════════════════════════════════════════
@@ -4270,7 +4330,7 @@ function ccCost(v,t,hire,fp,lgo,gross){
     const fuel=ccFuelCost(v,d,mode,fp,lgo), port=(v.loadDA||0)+(v.disDA||0), misc=t.misc||0;
     const den=L*(gross?1-t.comm:1);
     const f=(hire*d.tot+fuel+port+misc)/den;
-    const r={f,mode,days:d.tot,lift:L,den,other:fuel+port+misc,
+    const r={f,mode,days:d.tot,d,lift:L,den,other:fuel+port+misc,
       parts:{hire:hire*d.tot/den, fuel:fuel/den, port:(port+misc)/den}};
     if(!best||f<best.f) best=r;
   }
@@ -4473,7 +4533,7 @@ function renderC5Cost(numbersOnly){
     const basis=(x.s.hireType==='pct'?x.s.pct.toFixed(1)+'% × 5TC '+x.s.idx:'Fixed')+(x.scrub&&x.s.scrubPrem?` + $${fmt(x.s.scrubPrem)}`:'');
     h+=`<tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${x.c};margin-right:6px"></span>${ccEsc(x.name)}</td>
       <td>${basis}</td><td>${fmt(x.hire)}</td><td>${x.r.mode==='eco'?'Eco':'Full'} · ${fuelTag(x)}</td>
-      <td>${x.r.days.toFixed(2)}</td><td>${fmt(x.r.lift)}</td><td class="hi">$${x.r.f.toFixed(3)}</td>
+      <td>${x.r.days.toFixed(2)}${miniVoyBar(x.r.d)}</td><td>${fmt(x.r.lift)}</td><td class="hi">$${x.r.f.toFixed(3)}</td>
       <td class="${isB?'':cls}">${isB?'—':ccSigned(x.dT,3)}</td><td class="${isB?'':cls}">${isB?'—':ccSigned(x.perVoy,0,'')}</td>
       <td class="${isB?'':cls}">${isB?'—':ccSigned(x.perYr/1e6,2,'m')}</td><td>${isB?'—':x.be.txt+' <span style="color:var(--text3)">('+x.be.sub+')</span>'}</td>
       <td style="text-align:left"><div class="cc-bar" title="Hire $${p.hire.toFixed(2)} · Fuel $${p.fuel.toFixed(2)} · Port/misc $${p.port.toFixed(2)} per t"><span style="width:${w(p.hire)};background:${x.c}"></span><span style="width:${w(p.fuel)};background:${x.c};opacity:.55"></span><span style="width:${w(p.port)};background:${x.c};opacity:.25"></span></div>
@@ -4566,6 +4626,218 @@ function ccCopy(what){
     if(x.s!==b.s) s+=` — ${ccSigned(x.dT)} vs ${b.name} (≈ ${ccSigned(x.perYr/1e6,2,'m')}/yr); break-even ${x.be.txt}`;
     s+='\n'; });
   ccCopyText(s);
+}
+// ═══════════════════════════════════════════════════════════
+// VISUALS — 3D vessel, route ribbon, fleet constellation, Visuals on/off
+// Decoration that carries information: everything is drawn from the evaluation's own numbers.
+// Quiet motion only; stops when off screen, when the tab is hidden, or when the OS asks for reduced motion.
+// ═══════════════════════════════════════════════════════════
+const VIZ_KEY='bhpVisuals';
+const THREE_URL='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+function vizOn(){ return !document.body.classList.contains('no-visuals'); }
+function reducedMotion(){ return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function setVisuals(on){
+  document.body.classList.toggle('no-visuals',!on);
+  try{ localStorage.setItem(VIZ_KEY,on?'on':'off'); }catch(e){}
+  const b=g('viz-toggle'); if(b){ b.classList.toggle('on',on); b.title=on?'Visuals on — click to turn off':'Visuals off — click to turn on'; }
+  if(!on) disposeShip3D(); else if(lastResult) mountShip3D(lastResult);
+  if(typeof renderConstellation==='function') renderConstellation();
+}
+function cssVar(n,fb){ const v=getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v||fb; }
+let _threeP=null;
+function loadThree(){
+  if(window.THREE) return Promise.resolve(window.THREE);
+  if(!_threeP) _threeP=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=THREE_URL; s.async=true;
+    s.onload=()=>window.THREE?res(window.THREE):rej(new Error('three missing')); s.onerror=()=>{ _threeP=null; rej(new Error('blocked')); };
+    document.head.appendChild(s); });
+  return _threeP;
+}
+
+// ── 3D vessel ────────────────────────────────────────────────
+let ship3d=null;
+function disposeShip3D(){
+  if(!ship3d) return;
+  cancelAnimationFrame(ship3d.raf); ship3d.io?.disconnect(); document.removeEventListener('visibilitychange',ship3d.vis);
+  ship3d.scene.traverse(o=>{ o.geometry?.dispose(); (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m?.dispose()); });
+  ship3d.renderer.dispose(); ship3d.renderer.domElement.remove(); ship3d=null;
+}
+function mountShip3D(r){
+  const wrap=g('ship3d'), card=g('ship3d-card'); if(!wrap||!card) return;
+  if(!vizOn()){ disposeShip3D(); return; }
+  const v=r.vRaw||r.v, t=r.t, mode=r.ref.mode;
+  const lp=liftParts(r.v,t,mode);
+  const spec={ loa:+v.loa||(v.dwt>195000?300:292), beam:+v.beam||(v.dwt>195000?50:45), ssw:+v.draft||18.2,
+    T:Math.min(+t.loadDraft||v.draft, +v.draft||99), lift:lp.lift, dwt:+v.dwt, grain:+v.grain||0,
+    mode, speed:mode==='eco'?r.v.spd_e_l:r.v.spd_w_l };
+  // Iron ore stows at about 0.36 m³/t, so holds are only partly filled by volume
+  spec.fillVol=spec.grain>0?Math.min(1,spec.lift*0.36/spec.grain):0.33;
+  g('ship3d-legend').innerHTML=`
+    <span><i class="lg-wl"></i>Waterline ${spec.T.toFixed(2)} m</span>
+    ${spec.ssw>spec.T+0.005?`<span><i class="lg-ssw"></i>SSW ${spec.ssw.toFixed(2)} m · draft loss ${fmt(lp.draftLoss)} t</span>`:''}
+    <span><i class="lg-cargo"></i>Cargo ${fmt(spec.lift)} t · holds ~${Math.round(spec.fillVol*100)}% full by volume</span>
+    <span><i class="lg-wake"></i>${mode==='eco'?'Eco':'Full speed'} · ${spec.speed} kn laden</span>`;
+  g('ship3d-title').textContent=`${v.name||'Vessel'} · LOA ${spec.loa} m · beam ${spec.beam} m`;
+  loadThree().then(THREE=>{ disposeShip3D(); buildShip3D(THREE,wrap,spec); })
+    .catch(()=>{ card.style.display='none'; });   // library blocked → tool works as before, just no ship
+}
+function buildShip3D(THREE,wrap,s){
+  const W=wrap.clientWidth||420, H=wrap.clientHeight||240;
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); renderer.setSize(W,H); wrap.appendChild(renderer.domElement);
+  const scene=new THREE.Scene();
+  // Fixed framing for a 300 m reference ship, so a Newcastlemax really does look bigger than a Cape
+  // Distance chosen so a 320 m ship fits the card width at any rotation
+  const camera=new THREE.PerspectiveCamera(30,W/H,1,3000);
+  const hfov=2*Math.atan(Math.tan(15*Math.PI/180)*W/H), dist=Math.max(330,(340/2)/Math.tan(hfov/2));
+  camera.position.set(0,dist*0.27,dist*0.96); camera.lookAt(0,-16,0);
+  const C={ line:new THREE.Color(cssVar('--text2','#777')), faint:new THREE.Color(cssVar('--text3','#aaa')),
+    accent:new THREE.Color(cssVar('--accent','#D95500')), blue:new THREE.Color(cssVar('--blue','#1850A0')),
+    amber:new THREE.Color(cssVar('--amber','#A05800')) };
+  const L=s.loa, B=s.beam, D=s.ssw*1.36, hw=B/2;      // moulded depth ≈ 1.36 × SSW draft for a Cape
+  const ship=new THREE.Group(); scene.add(ship);
+  const y0=-s.T;                                         // keel sits T below the water surface (y=0)
+  // Half-breadth along the length: transom aft, long parallel midbody, fine bow with a bulb
+  const hb=(u,z)=>{ let k=1;
+    if(u<0.07) k=0.80+0.20*(u/0.07);
+    else if(u>0.80){ const q=(u-0.80)/0.20; k=Math.max(0.04,Math.cos(q*Math.PI/2)**1.35); }
+    const bilge=Math.min(1,0.55+z/(D*0.18)*0.45);        // rounded bilge near the bottom
+    return hw*k*(u>0.80?1:bilge);
+  };
+  const xAt=u=>-L/2+u*L;
+  const lineMat=(c,o=1)=>new THREE.LineBasicMaterial({color:c,transparent:o<1,opacity:o});
+  const addLine=(pts,mat)=>{ const g2=new THREE.BufferGeometry().setFromPoints(pts); const l=new THREE.Line(g2,mat); ship.add(l); return l; };
+  // Section rings (stations), like a lines plan
+  const NS=22, zs=[0,0.06,0.15,0.3,0.5,0.7,0.85,1].map(f=>f*D);
+  for(let i=0;i<=NS;i++){ const u=i/NS, x=xAt(u), pts=[];
+    zs.forEach(z=>pts.push(new THREE.Vector3(x,y0+z,hb(u,z))));
+    [...zs].reverse().forEach(z=>pts.push(new THREE.Vector3(x,y0+z,-hb(u,z))));
+    addLine(pts,lineMat(C.line,i%2?0.35:0.6)); }
+  // Longitudinals: deck edge, bilge, keel; then the waterline (load draft) and the summer load line (SSW)
+  const along=(z,side,mat)=>{ const pts=[]; for(let i=0;i<=60;i++){ const u=i/60; pts.push(new THREE.Vector3(xAt(u),y0+z,side*hb(u,z))); } return addLine(pts,mat); };
+  [1,-1].forEach(sd=>{ along(D,sd,lineMat(C.line,0.9)); along(D*0.06,sd,lineMat(C.line,0.4)); along(s.T,sd,lineMat(C.accent,1)); if(s.ssw>s.T+0.005) along(s.ssw,sd,lineMat(C.amber,0.9)); });
+  addLine([new THREE.Vector3(xAt(0),y0,0),new THREE.Vector3(xAt(1),y0,0)],lineMat(C.line,0.5));
+  // Translucent shell so the cargo shows through
+  const shellGeo=new THREE.BufferGeometry(), pos=[], idx=[], NU=40, zz=[0,0.06,0.15,0.3,0.5,0.75,1].map(f=>f*D);
+  for(let i=0;i<=NU;i++){ const u=i/NU; const ring=[...zz.map(z=>[xAt(u),y0+z,hb(u,z)]),...[...zz].reverse().map(z=>[xAt(u),y0+z,-hb(u,z)])]; ring.forEach(p=>pos.push(...p)); }
+  const RN=zz.length*2;
+  for(let i=0;i<NU;i++) for(let j=0;j<RN-1;j++){ const a=i*RN+j,b=a+1,c=a+RN,d=c+1; idx.push(a,c,b,b,c,d); }
+  shellGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); shellGeo.setIndex(idx);
+  ship.add(new THREE.Mesh(shellGeo,new THREE.MeshBasicMaterial({color:C.line,transparent:true,opacity:0.06,side:THREE.DoubleSide,depthWrite:false})));
+  // Nine holds with hatch covers; iron ore filled to the share of hold volume it really takes
+  const hx0=0.17, hx1=0.82, nH=9, gap=0.008, hl=(hx1-hx0)/nH-gap;
+  for(let k=0;k<nH;k++){ const u0=hx0+k*(hl+gap), uc=u0+hl/2, len=hl*L, w=hb(uc,D)*2*0.86;
+    const hold=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(len,D*0.9,w)),lineMat(C.faint,0.35));
+    hold.position.set(xAt(uc),y0+D*0.05+D*0.45,0); ship.add(hold);
+    const ch=Math.max(0.5,D*0.9*s.fillVol);
+    const cargo=new THREE.Mesh(new THREE.BoxGeometry(len*0.96,ch,w*0.96),new THREE.MeshBasicMaterial({color:C.accent,transparent:true,opacity:0.38,depthWrite:false}));
+    cargo.position.set(xAt(uc),y0+D*0.05+ch/2,0); ship.add(cargo);
+    const hatch=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(len*0.8,1.6,w*0.62)),lineMat(C.line,0.9));
+    hatch.position.set(xAt(uc),y0+D+0.8,0); ship.add(hatch); }
+  // Accommodation, bridge wings and funnel aft
+  const box=(lx,ly,lz,x,y,z,o=0.85)=>{ const m=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(lx,ly,lz)),lineMat(C.line,o)); m.position.set(x,y,z); ship.add(m); };
+  box(0.075*L,16,B*0.62, xAt(0.075), y0+D+8, 0);
+  box(0.02*L,1.2,B*0.98, xAt(0.10), y0+D+16.6, 0, 0.7);
+  box(0.03*L,8,B*0.16, xAt(0.045), y0+D+20, 0, 0.7);
+  // Water surface: a quiet grid around the hull
+  const grid=new THREE.GridHelper(L*2.2,22,C.blue,C.blue); grid.material.transparent=true; grid.material.opacity=0.10; scene.add(grid);
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(L*2.2,L*2.2),new THREE.MeshBasicMaterial({color:C.blue,transparent:true,opacity:0.05,side:THREE.DoubleSide,depthWrite:false}));
+  water.rotation.x=-Math.PI/2; scene.add(water);
+  // Wake: a V trailing the stern, longer at full speed; small drifting points along it
+  const wakeLen=L*(s.mode==='eco'?0.32:0.55), sx=xAt(0);
+  [1,-1].forEach(sd=>addLine([new THREE.Vector3(sx,0.2,sd*hw*0.7),new THREE.Vector3(sx-wakeLen,0.2,sd*(hw*0.7+wakeLen*0.33))],lineMat(C.blue,0.45)));
+  const NP=36, pg=new THREE.BufferGeometry(), pp=new Float32Array(NP*3), seed=[...Array(NP)].map((_,i)=>[i/NP,(i%2?1:-1)]);
+  pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:C.blue,size:3,transparent:true,opacity:0.5,sizeAttenuation:false})); ship.add(pts);
+  const placeWake=ph=>{ seed.forEach(([f,sd],i)=>{ const q=(f+ph)%1, d=q*wakeLen; pp[i*3]=sx-d; pp[i*3+1]=0.3; pp[i*3+2]=sd*(hw*0.7+d*0.33)*(0.6+0.4*((i*7)%5)/5); }); pg.attributes.position.needsUpdate=true; };
+  placeWake(0);
+  ship.rotation.y=-0.55;
+  // Motion: one turn every ~36 s; drag to turn it yourself; stop when unseen
+  const still=reducedMotion(); let visible=true, drag=null, last=performance.now(), ph=0;
+  const el=renderer.domElement; el.style.cursor='grab'; el.style.touchAction='pan-y';
+  el.addEventListener('pointerdown',e=>{ drag={x:e.clientX,r:ship.rotation.y}; el.setPointerCapture(e.pointerId); el.style.cursor='grabbing'; });
+  el.addEventListener('pointermove',e=>{ if(drag){ ship.rotation.y=drag.r+(e.clientX-drag.x)*0.01; if(still) renderer.render(scene,camera); } });
+  const end=()=>{ drag=null; el.style.cursor='grab'; }; el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
+  const frame=now=>{ const dt=Math.min(0.1,(now-last)/1000); last=now;
+    if(visible&&!document.hidden){ if(!drag&&!still) ship.rotation.y+=dt*(Math.PI*2/36); if(!still){ ph=(ph+dt/6)%1; placeWake(ph); } renderer.render(scene,camera); }
+    ship3d.raf=requestAnimationFrame(frame); };
+  ship3d={renderer,scene,raf:0,io:null,vis:null};
+  if('IntersectionObserver' in window){ ship3d.io=new IntersectionObserver(es=>{ visible=es[0].isIntersecting; }); ship3d.io.observe(wrap); }
+  ship3d.vis=()=>{ last=performance.now(); }; document.addEventListener('visibilitychange',ship3d.vis);
+  renderer.render(scene,camera);
+  if(still) return;                   // reduced motion: draw once, drag still works
+  ship3d.raf=requestAnimationFrame(frame);
+}
+
+// ── Voyage route ribbon ──────────────────────────────────────
+// A stylised load → discharge passage with the round voyage split by days, proportional to each leg.
+function routeRibbonHtml(r){
+  const d=r.ref.days, R=ROUTES[r.routeLabel]||ROUTES.C5;
+  const segs=[['wl','Waiting',d.wl||0,'var(--text3)',`${R.loadPortName}`],['ld','Loading',d.ld,'var(--amber)',''],
+    ['sl','Laden',d.sl,'var(--accent)',''],['wd','Waiting',d.wd||0,'var(--text3)',`${R.disPortName}`],
+    ['dd','Discharging',d.dd,'var(--amber)',''],['sb','Ballast',d.sb,'var(--blue)','']].filter(s=>s[2]>0.005);
+  const tot=segs.reduce((a,s)=>a+s[2],0);
+  const anim=!reducedMotion()?`<animateMotion dur="14s" repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#rr-laden"/></animateMotion>`:'';
+  const map=`<svg class="rr-map viz" viewBox="0 0 400 92" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <path id="rr-laden" d="M40,74 C130,70 210,22 352,18" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+    <path d="M352,18 C250,40 150,86 40,74" fill="none" stroke="var(--blue)" stroke-width="1.1" stroke-dasharray="3 4" opacity=".7"/>
+    <circle cx="40" cy="74" r="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>
+    <circle cx="352" cy="18" r="4" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>
+    <text x="40" y="89" text-anchor="middle" class="rr-port">${ccEsc(R.loadPortName)}</text>
+    <text x="352" y="9" text-anchor="middle" class="rr-port">${ccEsc(R.disPortName)}</text>
+    <text x="222" y="27" text-anchor="middle" class="rr-leg" fill="var(--accent)">laden ${d.sl.toFixed(1)} d</text>
+    <text x="175" y="72" text-anchor="middle" class="rr-leg" fill="var(--blue)">ballast ${d.sb.toFixed(1)} d</text>
+    <g><path d="M-5,-2.6 L4,-2.6 L6.5,0 L4,2.6 L-5,2.6 Z" fill="var(--accent)"/>${anim||'<animateMotion dur="0.01s" fill="freeze" keyPoints="0.55;0.55" keyTimes="0;1" calcMode="linear"><mpath href="#rr-laden"/></animateMotion>'}</g>
+  </svg>`;
+  const bar=`<div class="rr-bar">${segs.map(s=>`<span style="flex:${s[2]};background:${s[3]}" title="${s[1]}${s[4]?' at '+s[4]:''}: ${s[2].toFixed(2)} days"></span>`).join('')}</div>
+    <div class="rr-keys">${segs.map(s=>`<span><i style="background:${s[3]}"></i>${s[1]}${s[4]?' · '+ccEsc(s[4]):''} <b>${s[2].toFixed(1)}</b></span>`).join('')}<span class="rr-tot">Round voyage <b>${tot.toFixed(1)} d</b></span></div>`;
+  return `<div class="rr">${map}${bar}</div>`;
+}
+// Compact voyage bar for a table cell (C5 $/t Compare)
+function miniVoyBar(d){
+  const segs=[[d.wl||0,'var(--text3)'],[d.ld,'var(--amber)'],[d.sl,'var(--accent)'],[d.wd||0,'var(--text3)'],[d.dd,'var(--amber)'],[d.sb,'var(--blue)']].filter(s=>s[0]>0.005);
+  return `<div class="rr-mini" title="Waiting / loading / laden / waiting / discharging / ballast">${segs.map(s=>`<span style="flex:${s[0]};background:${s[1]}"></span>`).join('')}</div>`;
+}
+
+// ── Fleet constellation (Registry) ───────────────────────────
+let constX='180', constY='age';
+function setConst(k,v){ if(k==='x') constX=v; else constY=v; renderConstellation(); }
+function renderConstellation(){
+  const wrap=g('reg-const-wrap'), el=g('reg-const'); if(!wrap||!el) return;
+  if(!registry.length){ wrap.style.display='none'; return; }
+  wrap.style.display='block';
+  g('const-x').innerHTML=['180','182'].map(b=>`<button class="${constX===b?'on':''}" onclick="setConst('x','${b}')">vs BCI ${b}</button>`).join('');
+  g('const-y').innerHTML=[['age','Age'],['dwt','DWT']].map(([k,l])=>`<button class="${constY===k?'on':''}" onclick="setConst('y','${k}')">${l}</button>`).join('');
+  const W=el.clientWidth||900, H=300, P={l:54,r:24,t:18,b:34}, yr=new Date().getFullYear();
+  const pts=registry.map((e,i)=>({e,i,x:+(constX==='182'?e.c182:e.c180)*100,
+    y:constY==='age'?Math.max(0,yr-(+e.built||yr)):(+e.dwt||0)/1000, dwt:+e.dwt||180000})).filter(p=>isFinite(p.x)&&p.x>0);
+  const xs=pts.map(p=>p.x), ys=pts.map(p=>p.y);
+  let x0=Math.min(95,...xs)-2, x1=Math.max(105,...xs)+2, y0=Math.min(...ys), y1=Math.max(...ys);
+  if(constY==='age'){ y0=0; y1=Math.max(10,y1+1); } else { y0=Math.floor((y0-5)/5)*5; y1=Math.ceil((y1+5)/5)*5; }
+  const X=v=>P.l+(v-x0)/(x1-x0)*(W-P.l-P.r), Y=v=>P.t+(1-(v-y0)/((y1-y0)||1))*(H-P.t-P.b);
+  const glow=vizOn(), tw=glow&&!reducedMotion();
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" class="const-svg" role="img" aria-label="Registry vessels by coefficient">
+    <defs><filter id="cglow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>`;
+  if(glow){ let sd=7; const rnd=()=>{ sd=(sd*9301+49297)%233280; return sd/233280; };   // fixed background stars
+    for(let i=0;i<90;i++) s+=`<circle cx="${(rnd()*W).toFixed(1)}" cy="${(rnd()*H).toFixed(1)}" r="${(0.4+rnd()*0.8).toFixed(2)}" fill="var(--text3)" opacity="${(0.15+rnd()*0.35).toFixed(2)}"/>`; }
+  for(let i=0;i<=4;i++){ const v=y0+(y1-y0)*i/4; s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--border)"/><text x="${P.l-8}" y="${Y(v)+3}" text-anchor="end" class="c-ax">${constY==='age'?v.toFixed(0)+' y':v.toFixed(0)+'k'}</text>`; }
+  for(let v=Math.ceil(x0/5)*5; v<=x1; v+=5) s+=`<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="c-ax">${v}%</text>`;
+  s+=`<line x1="${X(100)}" x2="${X(100)}" y1="${P.t}" y2="${H-P.b}" stroke="var(--text3)" stroke-dasharray="3 4"/><text x="${X(100)+4}" y="${P.t+10}" class="c-ax">par</text>
+    <text x="${W-P.r}" y="${H-2}" text-anchor="end" class="c-ax">coefficient vs BCI ${constX} →</text>`;
+  pts.forEach((p,k)=>{ const r=Math.max(3,Math.min(9,3+(p.dwt-160000)/8000)), col=p.e.scrubber?'var(--accent)':'var(--blue)', cx=X(p.x), cy=Y(p.y);
+    s+=`<g class="cstar" data-i="${p.i}" onclick="loadRegToInputs(${p.i})" onmouseenter="constTip(${p.i},${cx},${cy})" onmouseleave="constTip(null)" style="cursor:pointer">
+      ${glow?`<circle cx="${cx}" cy="${cy}" r="${r*2.2}" fill="${col}" opacity=".35" filter="url(#cglow)"${tw?` class="twinkle" style="animation-delay:${(k*0.73)%5}s"`:''}/>`:''}
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" stroke="var(--surface)" stroke-width="1.2"/>
+      ${pts.length<=14?`<text x="${cx}" y="${cy-r-5}" text-anchor="middle" class="c-name">${ccEsc(p.e.name)}</text>`:''}</g>`; });
+  el.innerHTML=s+'</svg><div id="const-tip" class="const-tip"></div>';
+}
+function constTip(i,x,y){
+  const tip=g('const-tip'); if(!tip) return;
+  if(i==null){ tip.style.display='none'; return; }
+  const e=registry[i], sv=new Date(e.date);
+  tip.innerHTML=`<b>${ccEsc(e.name)}</b> · ${e.built||'—'} · ${fmt(e.dwt)} dwt${e.scrubber?' · scrubber':''}<br>
+    ${fmtPct(e.c180)} vs BCI 180 · ${fmtPct(e.c182)} vs BCI 182<br>FV $${fmt(e.fv180)}/day · ${e.durMo} mo · saved ${isNaN(sv)?'':sv.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})}<br><span style="color:var(--accent)">Click to load into Inputs</span>`;
+  tip.style.display='block'; const w=g('reg-const').clientWidth;
+  tip.style.left=Math.min(x+12,w-240)+'px'; tip.style.top=Math.max(4,y-70)+'px';
 }
 </script>
 </body>
